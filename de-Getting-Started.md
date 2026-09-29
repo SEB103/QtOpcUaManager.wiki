@@ -4,6 +4,28 @@
 
 Dieses Kapitel führt vom Start der Anwendung bis zu dem Punkt, an dem Sie einen Server durchsuchen oder einen entwerfen können.
 
+## Anwendung installieren
+
+OpcUaManager für Windows x64 wird auf der [Releases-Seite des Projekts auf GitHub](https://github.com/SEB103/QtOpcUaManager/releases/latest) veröffentlicht. Jedes Release bietet drei Wege:
+
+- **Installer** — `OPC-UA-Manager-<version>-Setup.exe` installiert die Anwendung, legt Startmenü-Verknüpfungen und das Maintenance Tool an und erhält Updates über *Info > Nach Updates suchen…*.
+- **Portables ZIP** — `OPC-UA-Manager-<version>-win64.zip` in einen beliebigen beschreibbaren Ordner entpacken und `appOpcUaManager.exe` starten; alle Daten bleiben neben der ausführbaren Datei (siehe [Konfiguration](de-Configuration)).
+- **Aus dem Quellcode bauen** — *Source code (zip)* von derselben Seite herunterladen oder das Repository klonen, dann mit CMake oder Qt Creator bauen oder mit `packaging/release.ps1` einen eigenen Installer erzeugen. Die Voraussetzungen stehen in der README des Projekts.
+
+### Windows-Warnungen bei nicht signierten Downloads
+
+OpcUaManager ist ein junges Open-Source-Projekt und wird derzeit ohne digitales Code-Signing-Zertifikat verteilt. Microsoft Edge, Microsoft Defender SmartScreen oder Windows können deshalb beim Herunterladen oder Ausführen des Installers vor einem unbekannten Herausgeber oder einer unbekannten Datei warnen. Das ist bei den aktuellen Releases zu erwarten und bedeutet für sich genommen nicht, dass der Installer Schadsoftware enthält.
+
+Blockiert Windows den Download oder den Start des Installers, verwenden Sie die Möglichkeiten, die Windows für nicht erkannte Anwendungen anbietet (Bezeichnungen der englischen Oberfläche in Klammern):
+
+- Edge blockiert den Download: in der Downloadliste das Menü *…* der Datei öffnen, die Datei behalten (*Keep*), dann *Show more > Keep anyway*.
+- *Der Computer wurde durch Windows geschützt*: *Weitere Informationen* (*More info*), dann *Trotzdem ausführen* (*Run anyway*).
+- Portables ZIP: vor dem Entpacken die *Eigenschaften* der ZIP-Datei öffnen und *Zulassen* (*Unblock*) ankreuzen.
+
+Bei aktivierter intelligenter App-Steuerung (Smart App Control, Windows 11) können nicht signierte Anwendungen ohne die Option *Trotzdem ausführen* blockiert werden. Laden Sie Releases nur von der GitHub-Releases-Seite des Projekts herunter. GitHub zeigt neben jeder Datei einen SHA-256-Hashwert; vergleichen Sie ihn mit der Ausgabe von `Get-FileHash <file> -Algorithm SHA256`.
+
+Code-Signing kann später hinzukommen, wenn das Projekt wächst und breiter genutzt wird.
+
 ## Anwendung starten
 
 Starten Sie die installierte Anwendung (oder die ausführbare Datei der portablen Version). Beim Start öffnet das Programm den *Launcher*, aus dem Sie:
