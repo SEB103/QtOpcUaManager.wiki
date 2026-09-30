@@ -11,6 +11,8 @@ This chapter lists the most common problems and how to diagnose them. The first 
 - **Certificate not trusted.** With signing/encryption, the two sides must trust each other's certificates. Check the PKI store (see [Configuration](Configuration)).
 - **Identity rejected.** Anonymous access may be disabled, or the username/password may be wrong.
 
+Many servers, for example PLC panels, report their own host name such as `opc.tcp://AOPT690:4840`. The client always keeps using the address it actually reached, so entering the IP address is enough. If you enter a host name that this PC cannot resolve, the error message says so; enter the server's IP address instead or use **Scan network…**.
+
 ## Values do not update
 
 - Confirm the variable is actually *subscribed* (not just read once).

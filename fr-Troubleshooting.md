@@ -11,6 +11,8 @@ Ce chapitre recense les problèmes les plus courants et la manière de les diagn
 - **Certificat non approuvé.** Avec signature/chiffrement, les deux parties doivent approuver leurs certificats respectifs. Vérifiez le magasin PKI (voir [Configuration](fr-Configuration)).
 - **Identité rejetée.** L’accès anonyme est peut-être désactivé, ou le nom d’utilisateur/mot de passe est peut-être incorrect.
 
+De nombreux serveurs, par exemple les panneaux d’automates, signalent leur propre nom d’hôte, tel que `opc.tcp://AOPT690:4840`. Le client continue toujours d’utiliser l’adresse qu’il a réellement atteinte ; saisir l’adresse IP suffit donc. Si vous saisissez un nom d’hôte que ce PC ne sait pas résoudre, le message d’erreur l’indique ; saisissez plutôt l’adresse IP du serveur ou utilisez **Analyser le réseau…**.
+
 ## Les valeurs ne se mettent pas à jour
 
 - Vérifiez que la variable est bien *abonnée* (et pas seulement lue une fois).

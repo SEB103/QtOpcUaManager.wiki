@@ -14,6 +14,16 @@ Une connexion est décrite par :
 
 Saisissez-les dans le formulaire de connexion et connectez-vous. Le client effectue la découverte et la sélection du point de terminaison, puis ouvre une session. La sécurité par certificat utilise le magasin PKI de l’application (voir [Configuration](fr-Configuration)). Pendant et après la connexion, l’état est affiché dans la zone d’état et consigné dans le panneau de journal.
 
+Le champ **URL de découverte** liste les dix derniers serveurs auxquels vous vous êtes connecté ; vous pouvez aussi saisir un nom d’hôte, une adresse IP ou une URL `opc.tcp://`.
+
+## Trouver des serveurs sur le réseau
+
+Si vous ne connaissez pas l’adresse d’un serveur, cliquez sur **Analyser le réseau…** dans le formulaire de connexion. L’analyseur propose les sous-réseaux IPv4 auxquels ce PC est connecté, par exemple `10.10.1.0/24 (Ethernet 3)`. Vous pouvez aussi saisir une plage telle que `10.10.1.1-254` ou `10.10.1.5-10.10.1.40`, ou une adresse unique. Seul le port `4840`, le port OPC UA standard, est vérifié par défaut ; saisissez d’autres ports sous forme de liste ou de plage, par exemple `4840, 48010-48012`.
+
+Une analyse couvre au plus 1024 adresses et 16 ports. L’analyseur vérifie d’abord quelles adresses acceptent une connexion TCP, puis demande à chacune sa description de serveur OPC UA et ses points de terminaison. Les lignes apparaissent pendant l’analyse : un serveur OPC UA affiche son nom, ses politiques de sécurité et les connexions prises en charge ; un port qui accepte les connexions mais ne répond pas comme un serveur OPC UA est affiché en grisé.
+
+Double-cliquez sur un serveur, ou sélectionnez-le et cliquez sur **Utiliser**, pour copier son adresse dans le champ **URL de découverte**. Le client trouve alors le serveur et demande automatiquement ses points de terminaison ; choisissez l’authentification et cliquez sur **Connecter**.
+
 ## Parcourir l’espace d’adressage
 
 Une fois connecté, l’espace d’adressage du serveur est présenté sous forme d’arbre de *nœuds*, chargés à la demande à mesure que vous développez les branches (via `OpcUaModel`). La sélection d’un nœud affiche ses *attributs* — identifiant de nœud, classe de nœud, type de données, niveau d’accès, valeur, etc. (`AttributesModel`).

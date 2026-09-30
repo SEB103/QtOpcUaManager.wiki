@@ -11,6 +11,8 @@ Dieses Kapitel listet die häufigsten Probleme und wie man sie diagnostiziert. E
 - **Zertifikat nicht vertrauenswürdig.** Bei Signierung/Verschlüsselung müssen sich beide Seiten gegenseitig vertrauen. Prüfen Sie den PKI-Speicher (siehe [Konfiguration](de-Configuration)).
 - **Identität abgelehnt.** Anonymer Zugriff ist womöglich deaktiviert, oder Benutzername/Passwort ist falsch.
 
+Viele Server, zum Beispiel SPS-Panels, melden ihren eigenen Hostnamen wie `opc.tcp://AOPT690:4840`. Der Client verwendet stets weiter die Adresse, die er tatsächlich erreicht hat; die Eingabe der IP-Adresse genügt daher. Wenn Sie einen Hostnamen eingeben, den dieser PC nicht auflösen kann, weist die Fehlermeldung darauf hin; geben Sie stattdessen die IP-Adresse des Servers ein oder verwenden Sie **Netzwerk scannen…**.
+
 ## Werte aktualisieren sich nicht
 
 - Prüfen Sie, ob die Variable tatsächlich *abonniert* ist (nicht nur einmal gelesen).

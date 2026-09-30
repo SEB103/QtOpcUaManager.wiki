@@ -11,6 +11,8 @@ Questo capitolo elenca i problemi più comuni e come diagnosticarli. Il primo pu
 - **Certificato non attendibile.** Con firma/cifratura, le due parti devono considerare attendibili i rispettivi certificati. Controlla l’archivio PKI (vedi [Configurazione](it-Configuration)).
 - **Identità rifiutata.** L’accesso anonimo potrebbe essere disabilitato, oppure il nome utente/password potrebbe essere errato.
 
+Molti server, ad esempio i pannelli PLC, riportano un proprio nome host come `opc.tcp://AOPT690:4840`. Il client continua sempre a usare l’indirizzo che ha effettivamente raggiunto, quindi è sufficiente inserire l’indirizzo IP. Se inserisci un nome host che questo PC non riesce a risolvere, il messaggio di errore lo segnala; inserisci invece l’indirizzo IP del server oppure usa **Scansiona rete…**.
+
 ## I valori non si aggiornano
 
 - Verifica che la variabile sia effettivamente *sottoscritta* (non solo letta una volta).
