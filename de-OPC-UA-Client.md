@@ -28,6 +28,8 @@ Doppelklicken Sie auf einen Server oder wählen Sie ihn aus und klicken Sie auf 
 
 Nach dem Verbinden wird der Adressraum des Servers als Baum aus *Knoten* angezeigt, der beim Aufklappen der Zweige nachgeladen wird (gestützt auf `OpcUaModel`). Die Auswahl eines Knotens zeigt seine *Attribute* — Knoten-ID, Knotenklasse, Datentyp, Zugriffsebene, Wert usw. (`AttributesModel`).
 
+Attributnamen und -werte lassen sich mit der Maus markieren und mit `Strg+C` kopieren; `Strg+A` markiert ein ganzes Feld.
+
 Variablenknoten mit strukturierten Werten (zum Beispiel CODESYS-Strukturen ohne vollständige Typdefinition) werden durch Durchsuchen ihres Instanz-Teilbaums dekodiert, sodass Sie die einzelnen Felder statt eines undurchsichtigen Blocks sehen.
 
 ## Lesen, Schreiben und Abonnieren
@@ -35,6 +37,10 @@ Variablenknoten mit strukturierten Werten (zum Beispiel CODESYS-Strukturen ohne 
 - **Lesen** — den aktuellen Wert eines Variablenknotens anfordern.
 - **Schreiben** — einen neuen Wert an eine schreibbare Variable senden (abhängig von ihrer Zugriffsebene).
 - **Abonnieren** — Interesse an einer Variable anmelden, sodass der Server Wertänderungen sendet. Abonnierte Variablen erscheinen in der Ansicht *Data Access* (`DataAccessModel`), die Live-Wert, Status und Zeitstempel zeigt und sortiert und gefiltert werden kann (`DataViewFilterModel`).
+
+Um eine Variable zur Ansicht *Data Access* hinzuzufügen, aktivieren Sie ihr Kontrollkästchen im Adressraum-Baum oder ziehen den Knoten aus dem Adressraum bzw. aus einem mit **Als Segment öffnen** geöffneten Segment auf das Panel **DATENANSICHT**. Während des Ziehens folgt eine Vorschau mit Symbol und Namen des Knotens dem Mauszeiger. Auf einem Touchscreen halten Sie den Knoten gedrückt, bis seine Zeile hervorgehoben ist, und ziehen ihn dann; eine normale Wischbewegung scrollt weiterhin den Baum. Ein Knoten, der bereits in der Ansicht ist, wird nicht erneut hinzugefügt.
+
+Wenn Sie das Kontrollkästchen deaktivieren, wird die Variable aus der Ansicht entfernt. Wird eine Zeile aus der Ansicht entfernt, wird auch das Kontrollkästchen im Baum zurückgesetzt, sodass der Knoten später erneut hinzugefügt werden kann.
 
 Überwachte Variablen können gespeichert werden, sodass sie bei der nächsten Verbindung wiederhergestellt werden (siehe [Konfiguration](de-Configuration)).
 

@@ -10,7 +10,7 @@ La version de l’application est indiquée dans la boîte de dialogue *Info > �
 
 Cette documentation est générée avec l’application à partir de la même arborescence de sources et de la même version, de sorte que l’aide que vous ouvrez depuis le programme correspond au programme que vous exécutez. La version ci-dessous est substituée au moment de la compilation.
 
-- Version de la documentation : **1.1.0**
+- Version de la documentation : **1.2.0**
 
 ## Licences
 

@@ -28,6 +28,8 @@ Double-click a server, or select it and click **Use**, to copy its address into 
 
 Once connected, the server's address space is shown as a tree of *nodes*, fetched lazily as you expand branches (backed by `OpcUaModel`). Selecting a node shows its *attributes* — node id, node class, data type, access level, value, and so on (`AttributesModel`).
 
+Attribute names and values can be selected with the mouse and copied with `Ctrl+C`; `Ctrl+A` selects a whole field.
+
 Variable nodes whose values are structured (for example CODESYS structures that do not publish a full type definition) are decoded by browsing their instance subtree, so you see the individual fields rather than an opaque blob.
 
 ## Reading, writing, and subscribing
@@ -35,6 +37,10 @@ Variable nodes whose values are structured (for example CODESYS structures that 
 - **Read** — request the current value of a variable node.
 - **Write** — send a new value to a writable variable (subject to its access level).
 - **Subscribe** — register interest in a variable so the server pushes value changes. Subscribed variables appear in the *Data Access* view (`DataAccessModel`), which shows live value, status, and timestamp, and can be sorted and filtered (`DataViewFilterModel`).
+
+To add a variable to the *Data Access* view, tick its check box in the address space tree, or drag the node from the address space, or from a segment opened with **Open as segment**, and drop it onto the **DATA VIEW** panel. While you drag, a preview with the node's icon and name follows the pointer. On a touch screen, press and hold the node until its row is highlighted, then drag it; a plain swipe keeps scrolling the tree. A node that is already in the view is not added again.
+
+Unticking the check box removes the variable from the view. Removing a row from the view also clears the check box in the tree, so the node can be added again later.
 
 Monitored variables can be persisted so they are restored on the next connection (see [Configuration](Configuration)).
 

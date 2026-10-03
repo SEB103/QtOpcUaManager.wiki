@@ -28,6 +28,8 @@ Double-cliquez sur un serveur, ou sélectionnez-le et cliquez sur **Utiliser**, 
 
 Une fois connecté, l’espace d’adressage du serveur est présenté sous forme d’arbre de *nœuds*, chargés à la demande à mesure que vous développez les branches (via `OpcUaModel`). La sélection d’un nœud affiche ses *attributs* — identifiant de nœud, classe de nœud, type de données, niveau d’accès, valeur, etc. (`AttributesModel`).
 
+Les noms et les valeurs des attributs peuvent être sélectionnés à la souris et copiés avec `Ctrl+C` ; `Ctrl+A` sélectionne un champ entier.
+
 Les nœuds variable dont les valeurs sont structurées (par exemple des structures CODESYS qui ne publient pas de définition de type complète) sont décodés en parcourant leur sous-arbre d’instance, de sorte que vous voyez les champs individuels plutôt qu’un bloc opaque.
 
 ## Lire, écrire et s’abonner
@@ -35,6 +37,10 @@ Les nœuds variable dont les valeurs sont structurées (par exemple des structur
 - **Lecture** — demander la valeur actuelle d’un nœud variable.
 - **Écriture** — envoyer une nouvelle valeur à une variable accessible en écriture (selon son niveau d’accès).
 - **Abonnement** — s’enregistrer pour qu’une variable soit surveillée afin que le serveur envoie les changements de valeur. Les variables abonnées apparaissent dans la vue *Data Access* (`DataAccessModel`), qui affiche la valeur en direct, l’état et l’horodatage, et peut être triée et filtrée (`DataViewFilterModel`).
+
+Pour ajouter une variable à la vue *Data Access*, cochez sa case dans l’arbre de l’espace d’adressage, ou faites glisser le nœud depuis l’espace d’adressage, ou depuis un segment ouvert avec **Ouvrir comme segment**, et déposez-le sur le panneau **VUE DE DONNÉES**. Pendant le glissement, un aperçu avec l’icône et le nom du nœud suit le pointeur. Sur un écran tactile, maintenez le doigt sur le nœud jusqu’à ce que sa ligne soit mise en évidence, puis faites-le glisser ; un simple balayage continue de faire défiler l’arbre. Un nœud déjà présent dans la vue n’est pas ajouté une seconde fois.
+
+Décocher la case retire la variable de la vue. Retirer une ligne de la vue décoche aussi la case dans l’arbre, de sorte que le nœud peut être ajouté de nouveau plus tard.
 
 Les variables surveillées peuvent être conservées afin d’être restaurées lors de la prochaine connexion (voir [Configuration](fr-Configuration)).
 

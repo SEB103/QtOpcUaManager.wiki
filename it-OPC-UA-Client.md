@@ -28,6 +28,8 @@ Fai doppio clic su un server, oppure selezionalo e fai clic su **Usa**, per copi
 
 Una volta connesso, lo spazio degli indirizzi del server è mostrato come un albero di *nodi*, recuperati in modo lazy man mano che espandi i rami (tramite `OpcUaModel`). La selezione di un nodo ne mostra gli *attributi* — id del nodo, classe del nodo, tipo di dati, livello di accesso, valore e così via (`AttributesModel`).
 
+I nomi e i valori degli attributi possono essere selezionati con il mouse e copiati con `Ctrl+C`; `Ctrl+A` seleziona un intero campo.
+
 I nodi variabile i cui valori sono strutturati (ad esempio strutture CODESYS che non pubblicano una definizione di tipo completa) vengono decodificati esplorando il loro sottoalbero di istanza, così da vedere i singoli campi anziché un blocco opaco.
 
 ## Leggere, scrivere e sottoscrivere
@@ -35,6 +37,10 @@ I nodi variabile i cui valori sono strutturati (ad esempio strutture CODESYS che
 - **Lettura** — richiedere il valore corrente di un nodo variabile.
 - **Scrittura** — inviare un nuovo valore a una variabile scrivibile (in base al suo livello di accesso).
 - **Sottoscrizione** — registrare l’interesse per una variabile affinché il server invii le modifiche di valore. Le variabili sottoscritte compaiono nella vista *Data Access* (`DataAccessModel`), che mostra valore in tempo reale, stato e timestamp e può essere ordinata e filtrata (`DataViewFilterModel`).
+
+Per aggiungere una variabile alla vista *Data Access*, seleziona la sua casella di controllo nell’albero dello spazio degli indirizzi, oppure trascina il nodo dallo spazio degli indirizzi, o da un segmento aperto con **Apri come segmento**, e rilascialo sul pannello **VISTA DATI**. Durante il trascinamento, un’anteprima con l’icona e il nome del nodo segue il puntatore. Su uno schermo touch, tieni premuto il nodo finché la sua riga non viene evidenziata, quindi trascinalo; un semplice scorrimento continua a far scorrere l’albero. Un nodo già presente nella vista non viene aggiunto una seconda volta.
+
+Deselezionando la casella la variabile viene rimossa dalla vista. Rimuovendo una riga dalla vista viene deselezionata anche la casella nell’albero, così il nodo può essere aggiunto di nuovo in seguito.
 
 Le variabili monitorate possono essere conservate per essere ripristinate alla connessione successiva (vedi [Configurazione](it-Configuration)).
 
