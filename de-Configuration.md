@@ -15,7 +15,7 @@ Schreibgeschütztes Material, das neben der ausführbaren Datei mitgeliefert wir
 
 ## Anwendungseinstellungen
 
-Allgemeine Einstellungen werden in einem INI-Speicher gehalten. Dazu gehören die letzte Verbindung, der angeheftete Fokus-Knoten, die Liste der zuletzt verwendeten Projekte und die gewählte Oberflächensprache.
+Allgemeine Einstellungen werden in einem INI-Speicher gehalten. Dazu gehören die letzte Verbindung, der angeheftete Fokus-Knoten, die Liste der zuletzt verwendeten Projekte, die gewählte Oberflächensprache, das Farbdesign, der Oberflächen-Zoom sowie das Fenster- und Bereichslayout.
 
 ## Client-Projekte (`.uaproj`)
 
@@ -36,3 +36,9 @@ Zertifikatsbasierte Client-Sicherheit und Server-Sicherheit nutzen jeweils einen
 ## Sprache
 
 Die Oberflächensprache (Englisch, Deutsch, Französisch, Italienisch, Russisch, Ukrainisch) wird beim Start angewendet und kann zur Laufzeit umgeschaltet werden; die Wahl wird in den Anwendungseinstellungen gespeichert (`LocaleController`).
+
+## Design, Zoom und Fensterlayout
+
+Das Farbdesign wird auf der Startseite neben der Sprache gewählt oder im Arbeitsbereich über *Ansicht* umgeschaltet. *System* folgt dem hellen oder dunklen Modus von Windows, *Hell* und *Dunkel* legen das Design fest. Der Oberflächen-Zoom (50% bis 200%) wird mit `Strg++`, `Strg+-` und `Strg+0` oder über *Ansicht > Zoom* geändert. Beide Einstellungen werden in den Anwendungseinstellungen gespeichert.
+
+Die Anwendung merkt sich außerdem, wie Sie das Hauptfenster verlassen haben: Größe, Position und Zustand (normal, maximiert oder Vollbild) sowie die Größen der veränderbaren Bereiche — *Address Space*, die Segmente darunter, *Data View*, *Attributes* und die Ansicht des strukturierten Werts. Sie werden beim Beenden gespeichert und beim nächsten Start wiederhergestellt. Ein Fenster, das zuletzt auf einem nicht mehr angeschlossenen Monitor angezeigt wurde, öffnet sich auf dem Hauptbildschirm. *Ansicht > Vollbild* oder `F11` schaltet den Vollbildmodus ein und aus.

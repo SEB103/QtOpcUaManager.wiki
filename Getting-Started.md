@@ -54,6 +54,10 @@ A *project* is optional for a quick look: you can connect to a server without sa
 
 The application ships with English, German, French, Italian, Russian, and Ukrainian user interfaces. The language can be switched at runtime and is remembered between sessions (see [Configuration](Configuration)). This documentation is available in the same languages; the API reference is English.
 
+## Choosing the color theme
+
+Next to the language, the start page offers the color theme: *System* follows the light or dark mode of Windows, *Light* and *Dark* keep the theme fixed. The workspace opens in the same theme, and the choice is remembered between sessions, together with the window size and the pane layout (see [Configuration](Configuration)).
+
 ## Opening this documentation
 
 This guide ships with the application and opens from *Info > Documentation*. It is shown in an offline documentation window that needs no internet connection and follows the application theme; navigation controls let you go back, forward, reload, and return to the guide's home page. The same window also hosts the OpcUaManager API Reference.

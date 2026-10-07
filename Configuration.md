@@ -15,7 +15,7 @@ Read-only material bundled next to the executable (the seed database and the PKI
 
 ## Application settings
 
-General settings are kept in an INI store. These include the last connection, the pinned focus node, the recent-projects list, and the selected UI language.
+General settings are kept in an INI store. These include the last connection, the pinned focus node, the recent-projects list, the selected UI language, the color theme, the interface zoom, and the window and pane layout.
 
 ## Client projects (`.uaproj`)
 
@@ -36,3 +36,9 @@ Certificate-based client security and server security each use a PKI store under
 ## Language
 
 The UI language (English, German, French, Italian, Russian, Ukrainian) is applied at startup and can be switched at runtime; the choice is saved in the application settings (`LocaleController`).
+
+## Theme, zoom, and window layout
+
+The color theme is chosen on the start page next to the language, or switched in the workspace from *View*. *System* follows the light or dark mode of Windows, while *Light* and *Dark* keep the theme fixed. The interface zoom (50% to 200%) is changed with `Ctrl++`, `Ctrl+-`, and `Ctrl+0` or from *View > Zoom*. Both choices are saved in the application settings.
+
+The application also remembers how you left the main window: its size, position, and state (normal, maximized, or full screen), and the sizes of the resizable panes — *Address Space*, the segments below it, *Data View*, *Attributes*, and the structured value view. They are saved on exit and restored at the next start. A window that was last shown on a monitor that is no longer connected opens on the primary screen. *View > Full Screen* or `F11` enters and leaves full screen mode.

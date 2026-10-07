@@ -54,6 +54,10 @@ Für einen schnellen Blick ist ein Projekt optional: Sie können sich mit einem 
 
 Die Anwendung liefert die Oberflächen in Englisch, Deutsch, Französisch, Italienisch, Russisch und Ukrainisch. Die Sprache kann zur Laufzeit umgeschaltet werden und wird zwischen Sitzungen gemerkt (siehe [Konfiguration](de-Configuration)). Diese Dokumentation ist in denselben Sprachen verfügbar; die API-Referenz ist in Englisch.
 
+## Farbdesign wählen
+
+Neben der Sprache bietet die Startseite das Farbdesign an: *System* folgt dem hellen oder dunklen Modus von Windows, *Hell* und *Dunkel* legen das Design fest. Der Arbeitsbereich öffnet sich im selben Design, und die Wahl wird zwischen Sitzungen gemerkt, zusammen mit der Fenstergröße und dem Bereichslayout (siehe [Konfiguration](de-Configuration)).
+
 ## Diese Dokumentation öffnen
 
 Diese Anleitung wird mit der Anwendung ausgeliefert und über *Info > Dokumentation* geöffnet. Sie wird in einem Offline-Dokumentationsfenster angezeigt, das keine Internetverbindung benötigt und dem Anwendungsthema folgt; die Navigationselemente erlauben Zurück, Vorwärts, Neu laden und die Rückkehr zur Startseite der Anleitung. Im selben Fenster liegt auch die OpcUaManager API Reference.

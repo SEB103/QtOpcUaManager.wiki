@@ -15,7 +15,7 @@ Le matériel en lecture seule fourni à côté de l’exécutable (la base de do
 
 ## Réglages de l’application
 
-Les réglages généraux sont conservés dans un magasin INI. Ils comprennent la dernière connexion, le nœud de focus épinglé, la liste des projets récents et la langue d’interface sélectionnée.
+Les réglages généraux sont conservés dans un magasin INI. Ils comprennent la dernière connexion, le nœud de focus épinglé, la liste des projets récents, la langue d’interface sélectionnée, le thème de couleurs, le zoom de l’interface ainsi que la disposition de la fenêtre et des panneaux.
 
 ## Projets client (`.uaproj`)
 
@@ -36,3 +36,9 @@ La sécurité client par certificat et la sécurité serveur utilisent chacune u
 ## Langue
 
 La langue de l’interface (anglais, allemand, français, italien, russe, ukrainien) est appliquée au démarrage et peut être changée en cours d’exécution ; le choix est enregistré dans les réglages de l’application (`LocaleController`).
+
+## Thème, zoom et disposition de la fenêtre
+
+Le thème de couleurs se choisit sur la page de démarrage, à côté de la langue, ou se change dans l’espace de travail via *Affichage*. *Système* suit le mode clair ou sombre de Windows, tandis que *Clair* et *Sombre* fixent le thème. Le zoom de l’interface (de 50 % à 200 %) se règle avec `Ctrl++`, `Ctrl+-` et `Ctrl+0` ou via *Affichage > Zoom*. Les deux choix sont enregistrés dans les réglages de l’application.
+
+L’application mémorise aussi l’état dans lequel vous avez laissé la fenêtre principale : sa taille, sa position et son état (normal, agrandi ou plein écran), ainsi que la taille des panneaux redimensionnables — *Address Space*, les segments en dessous, *Data View*, *Attributes* et la vue de la valeur structurée. Ils sont enregistrés à la fermeture et restaurés au démarrage suivant. Une fenêtre affichée en dernier sur un moniteur qui n’est plus connecté s’ouvre sur l’écran principal. *Affichage > Plein écran* ou `F11` active et quitte le mode plein écran.

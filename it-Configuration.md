@@ -15,7 +15,7 @@ Il materiale in sola lettura fornito accanto all’eseguibile (il database di pa
 
 ## Impostazioni dell’applicazione
 
-Le impostazioni generali sono conservate in un archivio INI. Includono l’ultima connessione, il nodo di focus fissato, l’elenco dei progetti recenti e la lingua dell’interfaccia selezionata.
+Le impostazioni generali sono conservate in un archivio INI. Includono l’ultima connessione, il nodo di focus fissato, l’elenco dei progetti recenti, la lingua dell’interfaccia selezionata, il tema colori, lo zoom dell’interfaccia e il layout della finestra e dei pannelli.
 
 ## Progetti client (`.uaproj`)
 
@@ -36,3 +36,9 @@ La sicurezza client basata su certificati e la sicurezza server usano ciascuna u
 ## Lingua
 
 La lingua dell’interfaccia (inglese, tedesco, francese, italiano, russo, ucraino) viene applicata all’avvio e può essere cambiata durante l’esecuzione; la scelta viene salvata nelle impostazioni dell’applicazione (`LocaleController`).
+
+## Tema, zoom e layout della finestra
+
+Il tema colori si sceglie nella pagina iniziale accanto alla lingua, oppure si cambia nell’area di lavoro dal menu *Visualizza*. *Sistema* segue la modalità chiara o scura di Windows, mentre *Chiaro* e *Scuro* fissano il tema. Lo zoom dell’interfaccia (dal 50% al 200%) si cambia con `Ctrl++`, `Ctrl+-` e `Ctrl+0` oppure da *Visualizza > Zoom*. Entrambe le scelte vengono salvate nelle impostazioni dell’applicazione.
+
+L’applicazione ricorda anche come hai lasciato la finestra principale: dimensione, posizione e stato (normale, ingrandita o a schermo intero), e le dimensioni dei pannelli ridimensionabili — *Address Space*, i segmenti sottostanti, *Data View*, *Attributes* e la vista del valore strutturato. Vengono salvati all’uscita e ripristinati all’avvio successivo. Una finestra mostrata l’ultima volta su un monitor non più collegato si apre sullo schermo principale. *Visualizza > Schermo intero* o `F11` attiva e disattiva la modalità a schermo intero.

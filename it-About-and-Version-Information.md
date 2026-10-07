@@ -10,7 +10,7 @@ La versione dell’applicazione è mostrata nella finestra di dialogo *Info > In
 
 Questa documentazione è generata insieme all’applicazione dallo stesso albero dei sorgenti e dalla stessa versione, così la guida che apri dal programma corrisponde al programma che stai eseguendo. La versione sottostante viene sostituita al momento della build.
 
-- Versione della documentazione: **1.2.0**
+- Versione della documentazione: **1.3.0**
 
 ## Licenze
 

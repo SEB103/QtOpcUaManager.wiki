@@ -54,6 +54,10 @@ Un *projet* est facultatif pour un aperçu rapide : vous pouvez vous connecter �
 
 L’application est fournie avec des interfaces en anglais, allemand, français, italien, russe et ukrainien. La langue peut être changée en cours d’exécution et est mémorisée d’une session à l’autre (voir [Configuration](fr-Configuration)). Cette documentation est disponible dans les mêmes langues ; la référence de l’API est en anglais.
 
+## Choisir le thème de couleurs
+
+À côté de la langue, la page de démarrage propose le thème de couleurs : *Système* suit le mode clair ou sombre de Windows, *Clair* et *Sombre* fixent le thème. L’espace de travail s’ouvre dans le même thème, et le choix est mémorisé d’une session à l’autre, avec la taille de la fenêtre et la disposition des panneaux (voir [Configuration](fr-Configuration)).
+
 ## Ouvrir cette documentation
 
 Ce guide est fourni avec l’application et s’ouvre depuis *Info > Documentation*. Il s’affiche dans une fenêtre de documentation hors ligne qui ne nécessite aucune connexion Internet et suit le thème de l’application ; les commandes de navigation permettent de revenir en arrière, d’avancer, de recharger et de revenir à la page d’accueil du guide. La même fenêtre héberge aussi la OpcUaManager API Reference.
