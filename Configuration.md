@@ -39,6 +39,6 @@ The UI language (English, German, French, Italian, Russian, Ukrainian) is applie
 
 ## Theme, zoom, and window layout
 
-The color theme is chosen on the start page next to the language, or switched in the workspace from *View*. *System* follows the light or dark mode of Windows, while *Light* and *Dark* keep the theme fixed. The interface zoom (50% to 200%) is changed with `Ctrl++`, `Ctrl+-`, and `Ctrl+0` or from *View > Zoom*. Both choices are saved in the application settings.
+The color theme is chosen on the start page next to the language, or switched in the workspace from *View*. *System* follows the light or dark mode of Windows, while *Light* and *Dark* keep the theme fixed. The interface zoom (50% to 200%) is changed with `Ctrl++`, `Ctrl+-`, and `Ctrl+0` or from *View > Zoom*. Holding `Ctrl` while turning the mouse wheel zooms in (away from you) or out (towards you) one step per notch; the wheel without `Ctrl` still scrolls. Both choices are saved in the application settings.
 
 The application also remembers how you left the main window: its size, position, and state (normal, maximized, or full screen), and the sizes of the resizable panes — *Address Space*, the segments below it, *Data View*, *Attributes*, and the structured value view. They are saved on exit and restored at the next start. A window that was last shown on a monitor that is no longer connected opens on the primary screen. *View > Full Screen* or `F11` enters and leaves full screen mode.
