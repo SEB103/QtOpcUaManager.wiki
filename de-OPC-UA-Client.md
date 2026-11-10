@@ -42,6 +42,12 @@ Um eine Variable zur Ansicht *Data Access* hinzuzufügen, aktivieren Sie ihr Kon
 
 Wenn Sie das Kontrollkästchen deaktivieren, wird die Variable aus der Ansicht entfernt. Wird eine Zeile aus der Ansicht entfernt, wird auch das Kontrollkästchen im Baum zurückgesetzt, sodass der Knoten später erneut hinzugefügt werden kann.
 
+Die Spalte *Kontext* direkt nach *Anzeigename* unterscheidet Zeilen mit gleichem Namen: Sie zeigt, wo die Variable liegt, in IEC-Notation ab der GVL oder dem Programm, zum Beispiel `V_HMI.astTestPrepContainer[1].stRefOffset`. Bei schmaler Spalte bleibt das Ende des Pfads sichtbar; fahren Sie mit der Maus darüber, um den vollständigen Knotenpfad zu sehen.
+
+Die Spalte **#** nummeriert die Zeilen in der Reihenfolge, in der sie hinzugefügt wurden; neue Zeilen werden immer am Ende angefügt. Ein Klick auf einen Spaltenkopf sortiert nach dieser Spalte, ein Klick auf **#** stellt die Reihenfolge des Hinzufügens wieder her. Die Sortierung wird nicht im Projekt gespeichert.
+
+Um die Reihenfolge der Spalten zu ändern, ziehen Sie die Mitte eines Spaltenkopfs nach links oder rechts; in der Nähe seines Rands ändert Ziehen stattdessen die Spaltenbreite. Die Zeilennummer bleibt immer vorne. Mit der Augen-Schaltfläche werden Spalten ein- oder ausgeblendet. Die Spaltenanordnung wird mit dem Projekt gespeichert und dient außerdem als Ausgangsanordnung für jedes neue Projekt, sodass die Spalten nicht erneut angeordnet werden müssen.
+
 Überwachte Variablen können gespeichert werden, sodass sie bei der nächsten Verbindung wiederhergestellt werden (siehe [Konfiguration](de-Configuration)).
 
 ## Trends

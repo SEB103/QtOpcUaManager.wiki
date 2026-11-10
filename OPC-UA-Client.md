@@ -42,6 +42,12 @@ To add a variable to the *Data Access* view, tick its check box in the address s
 
 Unticking the check box removes the variable from the view. Removing a row from the view also clears the check box in the tree, so the node can be added again later.
 
+The *Context* column, right after *Display Name*, tells rows with the same name apart: it shows where the variable lives, in IEC notation starting at the GVL or program, for example `V_HMI.astTestPrepContainer[1].stRefOffset`. A narrow column keeps the end of the path visible; hover over it to see the full node path.
+
+The **#** column numbers the rows in the order they were added, and new rows are always appended at the end. Click a column header to sort by that column; click **#** to return to the order the rows were added in. The sort is not saved with the project.
+
+To change the order of the columns, drag the middle of a column header to the left or right; dragging near its edge resizes the column instead. The row number always stays first. Columns are shown or hidden with the eye button. The column layout is saved with the project and is also used as the starting layout of every new project, so the columns do not have to be arranged again.
+
 Monitored variables can be persisted so they are restored on the next connection (see [Configuration](Configuration)).
 
 ## Trends
