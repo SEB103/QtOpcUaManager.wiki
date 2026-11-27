@@ -50,6 +50,12 @@ Um die Reihenfolge der Spalten zu ändern, ziehen Sie die Mitte eines Spaltenkop
 
 Überwachte Variablen können gespeichert werden, sodass sie bei der nächsten Verbindung wiederhergestellt werden (siehe [Konfiguration](de-Configuration)).
 
+## Server-Snapshot speichern
+
+*Projekt > Server-Snapshot speichern…* schreibt eine schreibgeschützte Aufzeichnung des Adressraums des verbundenen Servers in eine Datei `*.uasnapshot.json`. Anders als ein Klon hält ein Snapshot alles so fest, wie der Server es meldet: ursprüngliche NodeIds und Namensräume, den Datentyp jeder Variablen mit seinem Basistyp, ValueRank, ArrayDimensions, Zugriffsrechte sowie typisierte Werte mit Status und Zeitstempeln. Die Knoten sind nach Browse-Pfad sortiert, sodass zwei Snapshots desselben Servers per Textvergleich verglichen werden können.
+
+Die Optionen wählen den Bereich (den Objects-Ordner, den im Adressraum-Baum ausgewählten Knoten mit seinem Teilbaum oder den ganzen Server ab dem Root-Ordner), ob Werte gelesen werden, das Knotenlimit und wie viele Elemente je Array erhalten bleiben. Der Snapshot nutzt dieselbe Durchsuchung wie der Klon, mit einem Fortschrittsdialog zum Abbrechen; ein abgebrochener Snapshot schreibt keine Datei. Ein Snapshot, der ein Limit erreicht hat oder nicht jeden Knoten lesen konnte, wird trotzdem geschrieben, in seinem Abschnitt `completion` als unvollständig markiert und in einem Dialog gemeldet. Ein Snapshot kann Anlagendaten enthalten; er wird nur in die von Ihnen gewählte lokale Datei geschrieben.
+
 ## Trends
 
 Ausgewählte Variablen können im Trend-Panel über die Zeit dargestellt werden. Der Trend hält eine begrenzte Historie von Abtastwerten und berechnet die Plot-Geometrie (`TrendModel`); er kann angehalten und fortgesetzt werden.
