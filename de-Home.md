@@ -16,6 +16,7 @@ Dieses Handbuch ist zugleich Benutzerhandbuch und Entwicklerreferenz. Die ersten
 - [OPC UA Server](de-OPC-UA-Server) — Server entwerfen, konfigurieren, ausführen, absichern, simulieren.
 - [Arbeiten mit einem Server](de-Working-with-a-Server) — durchgängige Abläufe im Programm.
 - [Konfiguration](de-Configuration) — Einstellungen für Anwendung, Client und Server.
+- [Kommandozeile und Agentenzugriff](de-Command-Line-and-Agent-Access) — Konsolenclient und MCP-Server für KI-Assistenten.
 - [Fehlerbehebung](de-Troubleshooting) — Verbindungs-, Start- und Konfigurationsprobleme.
 
 ## Entwicklerhandbuch

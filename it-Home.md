@@ -16,6 +16,7 @@ Questa guida è al tempo stesso un manuale utente e un riferimento per sviluppat
 - [Server OPC UA](it-OPC-UA-Server) — progettare, configurare, eseguire, proteggere e simulare un server.
 - [Utilizzo di un server](it-Working-with-a-Server) — scenari end-to-end all’interno del programma.
 - [Configurazione](it-Configuration) — impostazioni dell’applicazione, del client e del server.
+- [Riga di comando e accesso degli agenti](it-Command-Line-and-Agent-Access) — client da console e server MCP per gli assistenti IA.
 - [Risoluzione dei problemi](it-Troubleshooting) — problemi di connessione, avvio e configurazione.
 
 ## Guida per sviluppatori

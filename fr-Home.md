@@ -16,6 +16,7 @@ Ce guide est à la fois un manuel utilisateur et une référence pour développe
 - [Serveur OPC UA](fr-OPC-UA-Server) — concevoir, configurer, exécuter, sécuriser et simuler un serveur.
 - [Utiliser un serveur](fr-Working-with-a-Server) — scénarios de bout en bout dans le programme.
 - [Configuration](fr-Configuration) — réglages de l’application, du client et du serveur.
+- [Ligne de commande et accès des agents](fr-Command-Line-and-Agent-Access) — client console et serveur MCP pour les assistants IA.
 - [Dépannage](fr-Troubleshooting) — problèmes de connexion, de démarrage et de configuration.
 
 ## Guide du développeur

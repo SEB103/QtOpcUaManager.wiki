@@ -16,6 +16,7 @@ This guide is both a user manual and a developer reference. The first chapters e
 - [OPC UA Server](OPC-UA-Server) — design, configure, run, secure, and simulate a server.
 - [Working with a Server](Working-with-a-Server) — end-to-end scenarios through the program.
 - [Configuration](Configuration) — settings for the app, client, and server.
+- [Command Line and Agent Access](Command-Line-and-Agent-Access) — console client and MCP server for AI assistants.
 - [Troubleshooting](Troubleshooting) — connection, startup, and configuration problems.
 
 ## Developer guide
