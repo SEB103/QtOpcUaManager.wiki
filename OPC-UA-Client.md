@@ -56,6 +56,8 @@ Monitored variables can be persisted so they are restored on the next connection
 
 The options choose the scope (the Objects folder, the node selected in the address-space tree with its subtree, or the whole server from the Root folder), whether values are read, the node limit and how many elements per array are kept. The snapshot uses the same traversal as the clone, with a progress dialog that can cancel it; a cancelled snapshot writes no file. A snapshot that reached a limit or could not read every node is still written, marked as incomplete in its `completion` section, and reported in a dialog. A snapshot may contain plant data; it is only written to the local file you choose.
 
+The OPC Binary type dictionaries of the server, from which clients learn how structures are laid out, are always saved with their content, even without *Include values*. They hold no process values, but they do name the structure types and fields of the PLC program.
+
 ## Trends
 
 Selected variables can be plotted over time in the trend panel. The trend keeps a bounded history of samples and computes the plot geometry (`TrendModel`); it can be paused and resumed.

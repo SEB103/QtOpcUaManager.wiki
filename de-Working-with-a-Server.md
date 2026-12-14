@@ -42,3 +42,67 @@ Verwenden Sie NodeSet2-Import/-Export, um einen Adressraum zwischen diesem Werkz
 ## SPS-Request/Response-Handshakes nachbilden
 
 Fügen Sie einem entworfenen Server Verhaltensregeln hinzu, sodass ein Client-Schreibvorgang eine serverseitige Antwort auslöst — zum Beispiel `PageRequest` → `PageResponse` (siehe [OPC UA Server](de-OPC-UA-Server)). Das bildet die Handshakes nach, die eine HMI von einer SPS erwartet, sodass Sie eine HMI oder einen Client gegen realistisches Request/Response-Verhalten prüfen können, das ein statischer Adressraum nicht bietet.
+
+## Autostart-Server
+
+Der Server von Server Studio läuft nur, solange Studio geöffnet ist. Der *Autostart-Server* hält stattdessen ein bereitgestelltes Serverprojekt im Hintergrund am Laufen: Ein fensterloser Host-Prozess, `OpcUaServerHost.exe`, startet dieselbe `OpcUaServerRuntime.exe`, die auch Studio verwendet, und startet sie neu, wenn sie ausfällt. Er eignet sich für einen Server, der ohne Fenster vorhanden sein muss: als Ersatz für eine SPS auf einem Test-PC oder als statischer Zwilling, mit dem sich andere Werkzeuge verbinden.
+
+Der Host ist kein Windows-Dienst. Es gibt einen Host pro Windows-Benutzer, und er läuft nur, solange dieser Benutzer angemeldet ist; Windows beendet ihn bei Abmeldung oder Herunterfahren. Variablenwerte werden nicht gespeichert, der Server startet daher jedes Mal mit den Anfangswerten des Projekts.
+
+### Projekt bereitstellen
+
+1. Öffnen Sie das Projekt in Server Studio und wählen Sie *Autostart-Server …*.
+2. Wählen Sie *Aktuelles Projekt bereitstellen*. Bereitgestellt wird das in Studio geöffnete Projekt, auch mit noch nicht gespeicherten Änderungen. Läuft der Host nicht, wird er gestartet.
+3. Beobachten Sie im Dialog *Status*, *Projekt*, *Endpunkt*, *Neustarts* und *Letzter Fehler*. *Im Client öffnen* verbindet den integrierten Client mit dem Endpunkt.
+
+Das Projekt wird zuerst in einem Staging-Ordner vorbereitet und geprüft. Ein Projekt, das die Prüfung nicht besteht, wird abgelehnt, und das laufende Projekt bleibt unberührt. Ein Zwilling erhält außerdem eine Kopie seiner Snapshot-Datei, sodass der bereitgestellte Zwilling nicht mehr von der Originaldatei abhängt. Das vorherige Projekt bleibt als Rückfallquelle erhalten. Dasselbe ist aus einem Skript mit `opcuamanager-cli host deploy` möglich (siehe [Kommandozeile und Agentenzugriff](de-Command-Line-and-Agent-Access)).
+
+Der Dialog zeigt den Zustand des Hosts: *Nicht gestartet*, *Wird gestartet…*, *Läuft*, *Wartet auf Neustart*, *Fehlgeschlagen*, *Wird gestoppt…*, *Gestoppt* oder *Kein Projekt bereitgestellt*. Mit *Start*, *Stopp* und *Neu starten* steuern Sie den Host. *Stopp* wird nicht gemerkt: Ist *Bei Anmeldung starten* eingeschaltet, starten Host und Projekt bei der nächsten Anmeldung erneut. Schalten Sie *Bei Anmeldung starten* aus, damit der Server aus bleibt.
+
+Ein Clientzertifikat, dem Sie in Studio vertrauen, gilt nach einem Neustart auch für den Autostart-Server.
+
+### Wenn die Bereitstellung fehlschlägt
+
+Beendet sich das neue Projekt, bevor es Bereitschaft meldet, ist die Bereitstellung fehlgeschlagen. Der Host stellt dann das vorherige Projekt wieder her, startet es und zeigt im Dialog eine Warnung: *Die Bereitstellung von „%1“ ist fehlgeschlagen: %2. Das vorherige Projekt läuft weiter.* `opcuamanager-cli host deploy` endet in diesem Fall mit Code 2. Gibt es kein vorheriges Projekt, lautet der Zustand *Fehlgeschlagen*.
+
+Die Warnung wird auf dem Datenträger gespeichert und überdauert daher einen Neustart des Hosts und einen Neustart des PCs. Sie verschwindet durch *Schließen*, durch `opcuamanager-cli host clear-warning` oder durch die nächste erfolgreiche Bereitstellung.
+
+### Neustartverhalten
+
+Nachdem ein Projekt einmal bereit war, startet der Host die Runtime neu, wenn sie abstürzt oder mit den Codes 2 bis 5 endet (zum Beispiel, weil der Port belegt ist). Er wartet 1, 2, 5, 10, 30 und 60 Sekunden und danach jeweils 60 Sekunden zwischen weiteren Versuchen; der Zustand ist *Wartet auf Neustart*. Nach 10 Minuten ununterbrochenem Betrieb beginnt die Folge von vorn. Hält der Studio-Server den Port, übernimmt ihn der Autostart-Server, sobald Studio ihn freigibt. Endet die Runtime mit einem Code von 6 bis 9 (das Projekt lässt sich nicht laden, prüfen oder aufbauen), lautet der Zustand *Fehlgeschlagen*, und der Host versucht es nicht erneut.
+
+### Server Studio und derselbe Port
+
+Ein Port kann nur von einem Server verwendet werden. Starten Sie den Studio-Server auf einem Port, den der Autostart-Server bedient, zeigt Studio *Port %1 wird vom Autostart-Server verwendet (Projekt %2).* mit den Optionen *Autostart-Server beenden und starten* und *Abbrechen*. Eine Bereitstellung, während der Studio-Server denselben Port verwendet, wird abgelehnt, bis Sie den Studio-Server beenden.
+
+### Bei Anmeldung starten
+
+Schalten Sie im Dialog *Bei Anmeldung starten* ein oder führen Sie `opcuamanager-cli host autostart on` aus. Dadurch wird der Wert `OpcUaManagerServerHost` unter `HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Run` geschrieben; er enthält den Pfad der `OpcUaServerHost.exe` dieser Kopie, gefolgt von `--autostart`. Er betrifft nur Ihr Windows-Konto und erfordert keine Administratorrechte. Ein- oder Ausschalten startet oder stoppt den Host nicht.
+
+Eine portable Kopie registriert ihren eigenen Pfad. Verweist die Registrierung auf eine andere Kopie oder auf eine nicht mehr vorhandene Datei, weist der Dialog darauf hin und bietet *Diese Kopie registrieren* an.
+
+### Protokolle
+
+Der Slot des Hosts enthält seine Daten:
+
+|  | Installiert | Portabel |
+| --- | --- | --- |
+| Slot-Ordner | `%LOCALAPPDATA%\OpcUaManager\OpcUaManager\server-host` | `<Ordner>\data\server-host` |
+
+`current` enthält das bereitgestellte Projekt, `previous` das vorherige und `state.json` die Metadaten und die gespeicherte Warnung. Der Ordner `logs` enthält `host.log` (Ereignisse des Hosts) und `runtime.log` (Ausgabe der Server-Runtime). Jede Datei ist auf 1 MiB begrenzt, und drei rotierte Dateien bleiben erhalten (`host.log.1` bis `host.log.3`, ebenso für `runtime.log`). *Ordner öffnen* im Dialog öffnet den Protokollordner.
+
+### Firewall für entfernte Clients
+
+Ein Client auf einem anderen PC kann sich nur verbinden, wenn die Windows-Firewall eingehende Verbindungen für `OpcUaServerRuntime.exe` zulässt. Findet der Dialog keine solche Regel, meldet er *Entfernte Clients benötigen eine Firewall-Regel für OpcUaServerRuntime.exe.* *Befehl anzeigen* zeigt einen PowerShell-Befehl, den Sie in einer Administratorkonsole kopieren und ausführen können:
+
+```
+New-NetFirewallRule -DisplayName "OpcUaManager OPC UA Server" -Direction Inbound -Action Allow -Program "C:\Program Files\OPC UA Manager\OpcUaServerRuntime.exe" -Profile Domain,Private
+```
+
+Der Dialog trägt den Pfad der Runtime Ihrer Kopie ein. Das Installationsprogramm bietet während der Installation die Option *Allow the OPC UA server through Windows Firewall* (standardmäßig aus) an; das Hinzufügen der Regel fragt nach Administratorrechten. Die Option erstellt dieselbe Regel, `OpcUaManager OPC UA Server`, für die Profile Domain und Private und entfernt sie bei der Deinstallation wieder.
+
+### Aktualisieren und Deinstallieren
+
+Vor einer Aktualisierung oder Deinstallation beendet das Installationsprogramm den Host und seine Runtime, die sonst ihre Dateien sperren würden. Nach einer Aktualisierung startet das Installationsprogramm den Host nicht wieder; er kehrt bei der nächsten Anmeldung zurück oder wenn Sie im Dialog *Start* wählen oder `opcuamanager-cli host start` ausführen. Der Dialog zeigt dann Autostart ein und den Host nicht gestartet.
+
+Das Deinstallationsprogramm entfernt den Anmeldewert des Kontos, unter dem es läuft, und nur dann, wenn der Wert in den Installationsordner zeigt. Andere Windows-Konten erreicht es nicht. Haben andere Benutzer *Bei Anmeldung starten* eingeschaltet, bitten Sie sie, vor der Deinstallation `opcuamanager-cli host autostart off` auszuführen; sonst bleibt ein veralteter Eintrag in ihrem Konto. Die Slot-Daten jedes Benutzers bleiben wie die übrigen Benutzerdaten erhalten.

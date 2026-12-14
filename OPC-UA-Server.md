@@ -24,6 +24,22 @@ An address space can also be brought in rather than drawn by hand:
 
 The project is checked by a validator before it is built or started (`ServerProject::Validator`).
 
+## Static twin
+
+A static twin is a server project that serves a saved snapshot instead of nodes you design. With it, client software can be developed and tested against the structure of a real PLC without the machine, and is then simply pointed at the real server. The twin is a standalone copy; it has no connection to the PLC.
+
+1. Save a snapshot of the server with *Include values* on (see [OPC UA Client](OPC-UA-Client)).
+2. In Server Studio, choose *New Twin…*, then the snapshot and the file for the twin project. On the command line, `opcuamanager-cli twin` does the same.
+3. Start the server as for any other project.
+
+The project refers to the snapshot file, so keep that file in place. The address space is not edited in the designer; port, security and users apply as for any project.
+
+The twin serves:
+
+- the nodes with their original NodeIds, names, data types, access rights and captured values. Clients can write the variables that are writable on the source; a restart brings the captured values back.
+- structures as a whole, for reading and writing, also when they contain two-dimensional arrays. A structure whose layout cannot be determined reliably from the snapshot is available member by member only; Studio shows how many structure types are served whole.
+- the type dictionaries of the source, unchanged, so that a client which reads structure layouts from them works as with the PLC. Snapshots saved before version 1.7.0 hold no type dictionaries; save a new one to get them.
+
 ## Endpoint and security
 
 The endpoint configuration sets the port and application name. The security configuration selects the security policy and the accepted identities:
@@ -37,6 +53,8 @@ These settings let you exercise a client against realistic security without an e
 ## Running the server
 
 Starting the server launches the runtime process; the studio waits for it to report its endpoint and then shows it as running. Live diagnostics — session count, secure channels, and uptime — stream back to the studio over a local side-channel (`DiagnosticsServer`). You can stop, restart, or forcibly kill the runtime; the controller reports crashes and lets you reconnect.
+
+The server runs only while Studio is open. To keep a project running in the background or to start it at logon, use *Autostart server...* (see [Working with a Server](Working-with-a-Server)).
 
 ## Simulating values
 

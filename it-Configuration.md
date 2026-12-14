@@ -25,6 +25,10 @@ Un progetto client memorizza la configurazione di connessione e l’insieme dei 
 
 Un progetto server memorizza la definizione completa del server — spazi dei nomi, nodi, tipi di enumerazione, endpoint, sicurezza e regole di comportamento (`ServerProject::ProjectData`). È un file JSON scritto in modo atomico dal suo serializzatore.
 
+## Server con avvio automatico
+
+Il server con avvio automatico conserva il progetto distribuito, l’avviso salvato e i log nella cartella `%LOCALAPPDATA%\OpcUaManager\OpcUaManager\server-host`, oppure in `<folder>\data\server-host` per una copia portabile. Quando *Avvia all'accesso* è attivo, il valore `OpcUaManagerServerHost` sotto `HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Run` contiene il percorso dell’host. Dopo aver spostato una copia portabile, registrate il nuovo percorso nella finestra del server con avvio automatico (vedi [Utilizzo di un server](it-Working-with-a-Server)).
+
 ## Database dei nodi monitorati
 
 Le variabili monitorate sono conservate in un database SQLite (`NodeDatabase`), inizializzato da un valore predefinito fornito alla prima esecuzione e mai sovrascritto negli aggiornamenti successivi, così i tuoi dati sopravvivono agli aggiornamenti.

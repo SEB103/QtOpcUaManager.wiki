@@ -25,6 +25,10 @@ Ein Client-Projekt speichert die Verbindungskonfiguration und die Menge der übe
 
 Ein Server-Projekt speichert die vollständige Server-Definition — Namensräume, Knoten, Enumerationstypen, Endpunkt, Sicherheit und Verhaltensregeln (`ServerProject::ProjectData`). Es ist eine JSON-Datei, die von seinem Serializer atomar geschrieben wird.
 
+## Autostart-Server
+
+Der Autostart-Server speichert sein bereitgestelltes Projekt, die gespeicherte Warnung und seine Protokolle im Ordner `%LOCALAPPDATA%\OpcUaManager\OpcUaManager\server-host`, bei einer portablen Kopie in `<folder>\data\server-host`. Ist *Bei Anmeldung starten* eingeschaltet, enthält der Wert `OpcUaManagerServerHost` unter `HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Run` den Pfad des Hosts. Registrieren Sie nach dem Verschieben einer portablen Kopie den neuen Pfad im Dialog des Autostart-Servers (siehe [Arbeiten mit einem Server](de-Working-with-a-Server)).
+
 ## Datenbank der überwachten Knoten
 
 Überwachte Variablen werden in einer SQLite-Datenbank gespeichert (`NodeDatabase`), die beim ersten Start aus einer mitgelieferten Vorlage befüllt und bei späteren Aktualisierungen nie überschrieben wird, sodass Ihre Daten Updates überstehen.

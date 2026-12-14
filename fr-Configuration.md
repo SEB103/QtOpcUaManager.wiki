@@ -25,6 +25,10 @@ Un projet client enregistre la configuration de connexion et l’ensemble des n�
 
 Un projet serveur enregistre la définition complète du serveur — espaces de noms, nœuds, types d’énumération, point de terminaison, sécurité et règles de comportement (`ServerProject::ProjectData`). C’est un fichier JSON écrit de façon atomique par son sérialiseur.
 
+## Serveur à démarrage automatique
+
+Le serveur à démarrage automatique conserve son projet déployé, l’avertissement enregistré et ses journaux dans le dossier `%LOCALAPPDATA%\OpcUaManager\OpcUaManager\server-host`, ou dans `<folder>\data\server-host` pour une copie portable. Lorsque *Démarrer à l'ouverture de session* est activé, la valeur `OpcUaManagerServerHost` sous `HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Run` contient le chemin de l’hôte. Après avoir déplacé une copie portable, enregistrez le nouveau chemin dans la boîte de dialogue du serveur à démarrage automatique (voir [Utiliser un serveur](fr-Working-with-a-Server)).
+
 ## Base de données des nœuds surveillés
 
 Les variables surveillées sont conservées dans une base de données SQLite (`NodeDatabase`), initialisée à partir d’une valeur par défaut fournie lors de la première exécution et jamais écrasée lors des mises à niveau ultérieures, de sorte que vos données survivent aux mises à jour.

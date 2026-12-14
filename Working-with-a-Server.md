@@ -42,3 +42,67 @@ Use NodeSet2 import/export to move an address space between this tool and other 
 ## Emulate PLC request/response handshakes
 
 Add behavior rules to a designed server so that a client write triggers a server-side response — for example `PageRequest` → `PageResponse` (see [OPC UA Server](OPC-UA-Server)). This emulates the handshakes an HMI expects from a PLC, letting you exercise an HMI or client against realistic request/response behavior that a static address space cannot provide.
+
+## Autostart server
+
+The server of Server Studio runs only while Studio is open. The *autostart server* keeps a deployed server project running in the background instead: a windowless host process, `OpcUaServerHost.exe`, starts the same `OpcUaServerRuntime.exe` that Studio uses and restarts it when it fails. Use it for a server that must be there without a window: a stand-in for a PLC on a test PC, or a static twin that other tools connect to.
+
+The host is not a Windows service. There is one host per Windows user, and it runs only while that user is logged on; Windows ends it at logoff or shutdown. Variable values are not persisted, so the server starts with the initial values of the project each time.
+
+### Deploy a project
+
+1. Open the project in Server Studio and choose *Autostart server...*.
+2. Choose *Deploy current project*. The project that is open in Studio is deployed, including edits that are not saved yet. When the host is not running, it is started.
+3. Watch *State*, *Project*, *Endpoint*, *Restarts* and *Last error* in the dialog. *Open in Client* connects the built-in client to the endpoint.
+
+The project is first prepared and validated in a staging folder. A project that fails validation is rejected and the running project is not touched. A twin also gets a copy of its snapshot file, so the deployed twin no longer depends on the original file. The previous project is kept as the fallback source. The same can be done from a script with `opcuamanager-cli host deploy` (see [Command Line and Agent Access](Command-Line-and-Agent-Access)).
+
+The dialog shows the state of the host: *Not running*, *Starting…*, *Running*, *Waiting to restart*, *Failed*, *Stopping…*, *Stopped* or *No project deployed*. *Start*, *Stop* and *Restart* control the host. *Stop* is not remembered: when *Start at logon* is on, the host and its project start again at the next logon. To keep the server off, turn *Start at logon* off.
+
+A client certificate that you trust in Studio applies to the autostart server after a restart.
+
+### If a deploy fails
+
+When the new project exits before it reports that it is ready, the deploy has failed. The host then restores the previous project, starts it, and shows a warning in the dialog: *Deploy of "%1" failed: %2. Running the previous project.* `opcuamanager-cli host deploy` exits with code 2 in this case. If there is no previous project, the state is *Failed*.
+
+The warning is stored on disk, so it survives a restart of the host and a reboot. It is removed by *Dismiss*, by `opcuamanager-cli host clear-warning` or by the next successful deploy.
+
+### Restart behavior
+
+After a project has been ready once, the host restarts the runtime when it crashes or exits with the codes 2 to 5 (for example, the port is in use). It waits 1, 2, 5, 10, 30 and 60 seconds, and then 60 seconds between further attempts; the state is *Waiting to restart*. The delay starts again after 10 minutes without interruption. If the port is held by the Studio server, the autostart server takes it over once Studio releases it. When the runtime exits with a code from 6 to 9 (the project cannot be loaded, validated or built), the state is *Failed* and the host does not retry.
+
+### Server Studio and the same port
+
+A port can be used by only one server. When you start the Studio server on a port that the autostart server serves, Studio shows *Port %1 is used by the autostart server (project %2).* with the choices *Stop autostart server and start* and *Cancel*. Deploying while the Studio server uses the same port is refused until you stop the Studio server.
+
+### Start at logon
+
+Turn on *Start at logon* in the dialog, or run `opcuamanager-cli host autostart on`. This writes the value `OpcUaManagerServerHost` under `HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Run`; it contains the path of `OpcUaServerHost.exe` of this copy, followed by `--autostart`. It affects only your Windows account and needs no administrator rights. Turning it on or off does not start or stop the host.
+
+A portable copy registers its own path. If the registration points to another copy or to a file that no longer exists, the dialog says so and offers *Register this copy*.
+
+### Logs
+
+The slot of the host holds its data:
+
+|  | Installed | Portable |
+| --- | --- | --- |
+| Slot folder | `%LOCALAPPDATA%\OpcUaManager\OpcUaManager\server-host` | `<folder>\data\server-host` |
+
+`current` holds the deployed project, `previous` the one before it, and `state.json` the metadata and the stored warning. The folder `logs` contains `host.log` (events of the host) and `runtime.log` (the output of the server runtime). Each file is limited to 1 MiB and three rotated files are kept (`host.log.1` to `host.log.3`, likewise for `runtime.log`). *Open folder* in the dialog opens the log folder.
+
+### Firewall for remote clients
+
+A client on another PC can connect only if Windows Firewall allows incoming connections for `OpcUaServerRuntime.exe`. When the dialog finds no such rule, it says *Remote clients need a firewall rule for OpcUaServerRuntime.exe.* *Show command* displays a PowerShell command that you can copy and run in an administrator console:
+
+```
+New-NetFirewallRule -DisplayName "OpcUaManager OPC UA Server" -Direction Inbound -Action Allow -Program "C:\Program Files\OPC UA Manager\OpcUaServerRuntime.exe" -Profile Domain,Private
+```
+
+The dialog fills in the path of the runtime of your copy. The installer offers the option *Allow the OPC UA server through Windows Firewall* (off by default) during installation; adding the rule asks for administrator rights. The option creates the same rule, `OpcUaManager OPC UA Server`, for the profiles Domain and Private, and removes it when you uninstall.
+
+### Updating and uninstalling
+
+Before an update or an uninstall, the installer stops the host and its runtime, which would otherwise lock their files. After an update the host is not started again by the installer; it returns at the next logon, or when you choose *Start* in the dialog or run `opcuamanager-cli host start`. The dialog then shows autostart on and the host not running.
+
+The uninstaller removes the logon value of the account that runs it, and only when the value points into the install folder. It cannot reach other Windows accounts. If other users turned on *Start at logon*, ask them to run `opcuamanager-cli host autostart off` before you uninstall; otherwise a stale entry stays in their account. The slot data of each user stays, like the other user data.

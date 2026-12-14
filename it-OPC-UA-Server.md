@@ -24,6 +24,22 @@ Uno spazio degli indirizzi può anche essere importato anziché disegnato a mano
 
 Il progetto viene verificato da un validatore prima di essere costruito o avviato (`ServerProject::Validator`).
 
+## Gemello statico
+
+Un gemello statico è un progetto server che serve uno snapshot salvato invece di nodi progettati a mano. Permette di sviluppare e provare il software client con la struttura di un PLC reale senza la macchina, e poi di collegarlo semplicemente al server reale. Il gemello è una copia autonoma; non ha alcuna connessione con il PLC.
+
+1. Salva uno snapshot del server con *Includi i valori* attivo (vedi [Client OPC UA](it-OPC-UA-Client)).
+2. In Server Studio scegli *Nuovo gemello…*, poi lo snapshot e il file del progetto gemello. Dalla riga di comando, `opcuamanager-cli twin` fa lo stesso.
+3. Avvia il server come per qualsiasi altro progetto.
+
+Il progetto fa riferimento al file di snapshot, quindi lascia quel file al suo posto. Lo spazio degli indirizzi non si modifica nel designer; porta, sicurezza e utenti valgono come per qualsiasi progetto.
+
+Il gemello serve:
+
+- i nodi con NodeId, nomi, tipi di dati, diritti di accesso e valori acquisiti originali. I client possono scrivere le variabili scrivibili nella sorgente; un riavvio ripristina i valori acquisiti.
+- le strutture intere, in lettura e in scrittura, anche quando contengono array bidimensionali. Una struttura il cui layout non può essere determinato in modo affidabile dallo snapshot è disponibile solo membro per membro; Studio mostra quanti tipi di struttura sono serviti interi.
+- i dizionari dei tipi della sorgente, invariati, così un client che vi legge il layout delle strutture funziona come con il PLC. Gli snapshot salvati prima della versione 1.7.0 non contengono dizionari dei tipi; per averli, salvane uno nuovo.
+
 ## Endpoint e sicurezza
 
 La configurazione dell’endpoint imposta la porta e il nome dell’applicazione. La configurazione di sicurezza seleziona la politica di sicurezza e le identità accettate:
@@ -37,6 +53,8 @@ Queste impostazioni consentono di mettere alla prova un client con una sicurezza
 ## Eseguire il server
 
 L’avvio del server lancia il processo runtime; lo studio attende che segnali il proprio endpoint e poi lo mostra come in esecuzione. Diagnostiche in tempo reale — numero di sessioni, canali sicuri e tempo di attività — vengono trasmesse in streaming allo studio tramite un canale laterale locale (`DiagnosticsServer`). Puoi arrestare, riavviare o terminare forzatamente il runtime; il controller segnala gli arresti anomali e consente di riconnettersi.
+
+Il server funziona solo finché Studio è aperto. Per mantenere un progetto in esecuzione in background o avviarlo all’accesso, usate *Server con avvio automatico…* (vedi [Utilizzo di un server](it-Working-with-a-Server)).
 
 ## Simulare valori
 

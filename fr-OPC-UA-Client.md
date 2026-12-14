@@ -56,6 +56,8 @@ Les variables surveillées peuvent être conservées afin d’être restaurées 
 
 Les options choisissent la portée (le dossier Objects, le nœud sélectionné dans l’arborescence avec sa sous-arborescence, ou le serveur entier depuis le dossier Root), la lecture des valeurs, la limite de nœuds et le nombre d’éléments conservés par tableau. L’instantané utilise le même parcours que le clone, avec une boîte de dialogue de progression permettant de l’annuler ; un instantané annulé n’écrit aucun fichier. Un instantané qui a atteint une limite ou n’a pas pu lire chaque nœud est tout de même écrit, marqué comme incomplet dans sa section `completion` et signalé dans une boîte de dialogue. Un instantané peut contenir des données d’installation ; il est écrit uniquement dans le fichier local que vous choisissez.
 
+Les dictionnaires de types OPC Binary du serveur, dans lesquels les clients trouvent la disposition des structures, sont toujours enregistrés avec leur contenu, même sans *Inclure les valeurs*. Ils ne contiennent aucune valeur de processus, mais nomment les types de structure et les champs du programme de l’automate.
+
 ## Tendances
 
 Les variables sélectionnées peuvent être tracées dans le temps dans le panneau de tendances. La tendance conserve un historique borné d’échantillons et calcule la géométrie du tracé (`TrendModel`) ; elle peut être suspendue puis reprise.

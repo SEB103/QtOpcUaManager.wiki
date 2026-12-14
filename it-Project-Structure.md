@@ -11,6 +11,8 @@ Questo capitolo è una mappa che collega *«dove è implementato X?»* all’alb
 | `app/` | Eseguibile dell’interfaccia: avvio, wrapper del motore QML, servizi dell’applicazione. |
 | `src/` | Librerie C++ riutilizzabili (nucleo client, modelli, persistenza, progetti, facciate). |
 | `runtime/` | Eseguibile server OPC UA open62541 headless. |
+| `host/` | Eseguibile host senza finestra del server con avvio automatico. |
+| `cli/` | Client da riga di comando e server MCP. |
 | `qml/` | Modulo QML dell’applicazione (schermate/dialoghi) e il modulo riutilizzabile `qml/Base`. |
 | `resources/` | Immagini/SVG forniti e configurazione dello stile QML. |
 | `doc/` | Questa documentazione (pagine di manuale QDoc, argomenti API, configurazione). |
@@ -28,6 +30,8 @@ Questo capitolo è una mappa che collega *«dove è implementato X?»* all’alb
 | Progettazione server + controllo del runtime | `src/qmlapi/serverstudio.*`, `serverruntimecontroller.*` | `ServerStudio`, `ServerRuntimeController` |
 | Modello / file / validazione / NodeSet2 del progetto server | `src/serverproject/` | `ServerProject::*` |
 | Il server headless stesso | `runtime/` | `ProjectBuilder`, `SimulationEngine`, `SecuritySetup`, `DiagnosticsServer`, `RuleEngine` |
+| Server con avvio automatico (host, distribuzione, supervisione) | `host/`, `src/serverhost/`, `src/qmlapi/serverhostcontroller.*` | `ServerHost`, `ServerHostController` |
+| Client da riga di comando / server MCP | `cli/` | `SnapshotRunner`, `McpServer`, `AgentTools` |
 | Progetto client (`.uaproj`) | `src/project/` | `ProjectData`, `ProjectSerializer` |
 | Persistenza dei nodi monitorati | `src/persistence/nodedatabase.*` | `NodeDatabase` |
 | Percorsi installato/portable | `src/core/apppaths.*` | `AppPaths` |
@@ -39,6 +43,7 @@ Questo capitolo è una mappa che collega *«dove è implementato X?»* all’alb
 
 - **OpcUaCore** (`src/core`, `src/models`, `src/persistence`, `src/project`) — lo stack client; collega Qt Core/Network/OpcUa/Sql.
 - **ServerProjectCore** (`src/serverproject`) — *solo Qt Core*, così da essere condiviso dall’interfaccia e dal runtime headless.
-- **OpcUaQmlApi** (`src/qmlapi`) — le facciate QML; dipende da entrambi i nuclei.
+- **ServerHostCore** (`src/serverhost`) — *solo Qt Core e Network*, così da essere condiviso dall’host del server con avvio automatico, dall’interfaccia e dal client da riga di comando.
+- **OpcUaQmlApi** (`src/qmlapi`) — le facciate QML; dipende dalle tre librerie precedenti.
 
 Per la logica alla base di questi confini, thread e processi, vedi [Architettura](it-Architecture).

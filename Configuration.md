@@ -25,6 +25,10 @@ A client project stores the connection configuration and the set of monitored no
 
 A server project stores the full server definition — namespaces, nodes, enumeration types, endpoint, security, and behavior rules (`ServerProject::ProjectData`). It is a JSON file written atomically by its serializer.
 
+## Autostart server
+
+The autostart server keeps its deployed project, the stored warning, and its logs in the folder `%LOCALAPPDATA%\OpcUaManager\OpcUaManager\server-host`, or in `<folder>\data\server-host` for a portable copy. When *Start at logon* is on, the value `OpcUaManagerServerHost` under `HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Run` holds the path of the host. After moving a portable copy, register the new path in the dialog of the autostart server (see [Working with a Server](Working-with-a-Server)).
+
 ## Monitored-node database
 
 Monitored variables are persisted in a SQLite database (`NodeDatabase`), seeded from a bundled default on first run and never overwritten on later upgrades, so your data survives updates.

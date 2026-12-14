@@ -31,6 +31,16 @@ Molti server, ad esempio i pannelli PLC, riportano un proprio nome host come `op
 - **Impostazioni non conservate.** Verifica se l’app è in esecuzione in modalità installata o portable e che la posizione dei dati scrivibili sia accessibile (vedi [Configurazione](it-Configuration)).
 - **File di progetto corrotto.** I progetti sono scritti in modo atomico, ma un file `.uaproj` / `.uaserver` modificato esternamente può non caricarsi; il caricatore segnala un errore tipizzato.
 
+## Il server con avvio automatico
+
+- **Porta già in uso.** Lo stato è *In attesa del riavvio* e *Ultimo errore* indica la porta. Un altro programma, oppure il server di Studio, occupa la porta del progetto distribuito. Arrestate quel programma o distribuite un progetto con un'altra porta; l'host parte non appena la porta è libera. Questo vale per un progetto che è già stato pronto una volta. Se la porta è occupata già alla prima distribuzione di un progetto, la distribuzione non riesce: il progetto precedente torna in esecuzione con un avviso, oppure lo stato è *Non riuscito* se non ce n'è uno (vedere le voci seguenti). In Studio il messaggio *La porta %1 è usata dal server con avvio automatico* significa il contrario: è il server con avvio automatico a occupare la porta (vedere [Utilizzo di un server](it-Working-with-a-Server)).
+- **Un avviso segnala che la distribuzione non è riuscita.** Il nuovo progetto non è diventato pronto e il progetto precedente è di nuovo in esecuzione. Leggete l'errore nella finestra, oppure nel membro `warning` di `opcuamanager-cli host status`, e in `runtime.log`. Correggete il progetto e distribuitelo di nuovo. *Ignora* o `opcuamanager-cli host clear-warning` rimuove l'avviso.
+- **Lo stato è Non riuscito.** Il runtime è terminato con un codice da 6 a 9, oppure un nuovo progetto non è riuscito e non esiste un progetto precedente. Distribuite un progetto valido.
+- **L'avvio automatico all'accesso punta a un'altra copia.** La finestra indica che la registrazione appartiene a un'altra copia o a un file che non esiste più, e `host status` riporta `"matches": false`. Scegliete *Registra questa copia* oppure eseguite `opcuamanager-cli host autostart on` dalla copia che volete usare.
+- **Il server non è in esecuzione dopo un aggiornamento o un riavvio.** Il programma di installazione non riavvia l'host. Scegliete *Avvia* nella finestra o eseguite `opcuamanager-cli host start`; attivate *Avvia all'accesso* per avviarlo a ogni accesso.
+- **Gli altri PC non riescono a collegarsi.** Windows Firewall blocca le connessioni in ingresso per `OpcUaServerRuntime.exe`. Create la regola con il comando mostrato nella finestra.
+- **Dettagli.** Aprite la cartella dei log dalla finestra e leggete `host.log` e `runtime.log`.
+
 ## Raccogliere diagnostiche
 
 Quando segnali un problema, includi la versione dell’applicazione (vedi [Informazioni e versione](it-About-and-Version-Information)) e la sezione pertinente del file di log.

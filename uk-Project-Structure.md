@@ -11,6 +11,8 @@
 | `app/` | Виконуваний файл GUI: запуск, обгортка QML-рушія, сервіси застосунку. |
 | `src/` | Повторно використовувані C++-бібліотеки (ядро клієнта, моделі, персистентність, проєкти, фасади). |
 | `runtime/` | Автономний виконуваний файл OPC UA-сервера на open62541. |
+| `host/` | Безвіконний виконуваний файл хоста сервера автозапуску. |
+| `cli/` | Клієнт командного рядка та MCP-сервер. |
 | `qml/` | QML-модуль застосунку (екрани/діалоги) та повторно використовуваний модуль `qml/Base`. |
 | `resources/` | Постачені зображення/SVG та конфігурація стилю QML. |
 | `doc/` | Ця документація (сторінки посібника QDoc, теми API, конфігурація). |
@@ -28,6 +30,8 @@
 | Проєктування сервера + керування середовищем виконання | `src/qmlapi/serverstudio.*`, `serverruntimecontroller.*` | `ServerStudio`, `ServerRuntimeController` |
 | Модель / файл / валідація серверного проєкту / NodeSet2 | `src/serverproject/` | `ServerProject::*` |
 | Сам автономний сервер | `runtime/` | `ProjectBuilder`, `SimulationEngine`, `SecuritySetup`, `DiagnosticsServer`, `RuleEngine` |
+| Сервер автозапуску (хост, розгортання, контроль) | `host/`, `src/serverhost/`, `src/qmlapi/serverhostcontroller.*` | `ServerHost`, `ServerHostController` |
+| Клієнт командного рядка / MCP-сервер | `cli/` | `SnapshotRunner`, `McpServer`, `AgentTools` |
 | Клієнтський проєкт (`.uaproj`) | `src/project/` | `ProjectData`, `ProjectSerializer` |
 | Персистентність відстежуваних вузлів | `src/persistence/nodedatabase.*` | `NodeDatabase` |
 | Встановлені/портативні шляхи | `src/core/apppaths.*` | `AppPaths` |
@@ -39,6 +43,7 @@
 
 - **OpcUaCore** (`src/core`, `src/models`, `src/persistence`, `src/project`) — клієнтський стек; пов'язує Qt Core/Network/OpcUa/Sql.
 - **ServerProjectCore** (`src/serverproject`) — *лише Qt Core*, тому використовується спільно GUI та автономним середовищем виконання.
-- **OpcUaQmlApi** (`src/qmlapi`) — QML-фасади; залежить від обох ядер.
+- **ServerHostCore** (`src/serverhost`) — *лише Qt Core та Network*, тому використовується спільно хостом автозапуску, GUI та клієнтом командного рядка.
+- **OpcUaQmlApi** (`src/qmlapi`) — QML-фасади; залежить від трьох бібліотек вище.
 
 Обґрунтування цих меж, потоків і процесів див. у [Архітектура](uk-Architecture).

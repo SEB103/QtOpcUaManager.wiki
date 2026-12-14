@@ -6,13 +6,16 @@ Ce chapitre donne à un nouveau développeur un modèle mental rapide du program
 
 ## Cibles de compilation
 
-L’application est construite à partir de trois bibliothèques statiques, deux exécutables et deux modules QML (voir [Structure du projet](fr-Project-Structure)) :
+Les principales cibles de compilation sont les bibliothèques statiques, les exécutables et les modules QML suivants (voir [Structure du projet](fr-Project-Structure)) :
 
 - **OpcUaCore** — le cœur du client OPC UA, les modèles d’éléments, la persistance et la couche de projet client. Lie Qt Core, Network, OpcUa et Sql.
 - **ServerProjectCore** — le modèle de domaine du projet serveur (`.uaserver`), le sérialiseur, le validateur et les E/S NodeSet2. Lie *Qt Core uniquement* afin que le runtime headless puisse le réutiliser sans la pile client.
-- **OpcUaQmlApi** — les façades orientées QML. Dépend d’OpcUaCore et de ServerProjectCore.
+- **ServerHostCore** — le socle du serveur à démarrage automatique : slot de déploiement, supervision du runtime, protocole de commande et enregistrement à l’ouverture de session. Lie *Qt Core et Network uniquement* et est partagé par l’hôte, l’interface et le client en ligne de commande.
+- **OpcUaQmlApi** — les façades orientées QML. Dépend d’OpcUaCore, de ServerProjectCore et de ServerHostCore.
 - **appOpcUaManager** — l’exécutable de l’interface (`app/`).
 - **OpcUaServerRuntime** — l’exécutable serveur open62541 headless (`runtime/`).
+- **OpcUaServerHost** — l’hôte sans fenêtre du serveur à démarrage automatique (`host/`).
+- **opcuamanager-cli** — le client en ligne de commande et serveur MCP (`cli/`).
 - les modules QML **OpcUaManager** (écrans) et **Base** (contrôles réutilisables).
 
 ## La frontière QML/C++
@@ -21,6 +24,7 @@ Le backend C++ est exposé à QML via des *propriétés de contexte*, et non via
 
 - `cppManagerOpcUa` → `OpcUaManager` (opérations client et modèles)
 - `cppServerStudio` → `ServerStudio` (conception du serveur et contrôle du runtime)
+- `cppServerHost` → `ServerHostController` (serveur à démarrage automatique)
 - `cppProjectManager` → la façade du projet client
 - `cppAppEngine` → `AppEngine` (services de l’application)
 - `cppAppInfo` → `AppInfo`, `cppLocale` → `LocaleController`, `cppLicenseModel` → `LicenseModel`, `cppUpdate` → `UpdateController`
@@ -45,6 +49,8 @@ Le serveur conçu s’exécute en tant que processus *séparé*, et non à l’i
 - Les deux communiquent selon un contrat simple : le runtime imprime une ligne `READY` avec son point de terminaison sur stdout et accepte `STOP` sur stdin. Un canal latéral de diagnostics `QLocalSocket` distinct diffuse en continu le JSON de session/durée de fonctionnement en direct.
 
 *Open in Client* connecte le client intégré au serveur local en cours d’exécution en transmettant son URL de découverte à `OpcUaManager`.
+
+Le *serveur à démarrage automatique* ajoute un troisième processus qui n’a pas besoin de l’interface. **OpcUaServerHost** lance le même **OpcUaServerRuntime** avec le projet déployé, selon le même contrat stdout/stdin, le relance après une défaillance avec des délais croissants et revient au projet précédent lorsqu’un nouveau projet échoue avant `READY`. Le runtime appartient à un objet job Windows et ne survit donc jamais à l’hôte. L’interface (`ServerHostController`) et `opcuamanager-cli host` commandent l’hôte par des lignes JSON sur un canal local réservé à l’utilisateur Windows. Pour son utilisation, voir [Utiliser un serveur](fr-Working-with-a-Server).
 
 ## Flux de données et de commandes (lecture client)
 

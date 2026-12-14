@@ -31,6 +31,16 @@ De nombreux serveurs, par exemple les panneaux d’automates, signalent leur pro
 - **Réglages non conservés.** Vérifiez si l’application s’exécute en mode installé ou portable et que l’emplacement des données inscriptibles est accessible (voir [Configuration](fr-Configuration)).
 - **Fichier de projet corrompu.** Les projets sont écrits de façon atomique, mais un fichier `.uaproj` / `.uaserver` modifié en externe peut échouer au chargement ; le chargeur signale une erreur typée.
 
+## Le serveur à démarrage automatique
+
+- **Port déjà utilisé.** L'état est *En attente de redémarrage* et *Dernière erreur* nomme le port. Un autre programme, ou le serveur de Studio, occupe le port du projet déployé. Arrêtez ce programme ou déployez un projet avec un autre port ; l'hôte démarre dès que le port est libre. Cela vaut pour un projet qui a déjà été prêt une fois. Si le port est occupé dès le premier déploiement d'un projet, le déploiement échoue : le projet précédent fonctionne de nouveau avec un avertissement, ou l'état est *Échec* s'il n'y en a pas (voir les entrées suivantes). Dans Studio, le message *Le port %1 est utilisé par le serveur à démarrage automatique* signifie le contraire : c'est le serveur à démarrage automatique qui occupe le port (voir [Utiliser un serveur](fr-Working-with-a-Server)).
+- **Un avertissement indique que le déploiement a échoué.** Le nouveau projet n'est pas devenu prêt et le projet précédent fonctionne de nouveau. Lisez l'erreur dans la boîte de dialogue, ou dans le membre `warning` de `opcuamanager-cli host status`, et dans `runtime.log`. Corrigez le projet et déployez-le à nouveau. *Ignorer* ou `opcuamanager-cli host clear-warning` supprime l'avertissement.
+- **L'état est Échec.** Le runtime s'est terminé avec un code de 6 à 9, ou un nouveau projet a échoué et il n'y a pas de projet précédent. Déployez un projet valide.
+- **Le démarrage automatique pointe vers une autre copie.** La boîte de dialogue indique que l'enregistrement appartient à une autre copie ou à un fichier qui n'existe plus, et `host status` indique `"matches": false`. Choisissez *Enregistrer cette copie*, ou exécutez `opcuamanager-cli host autostart on` depuis la copie que vous voulez utiliser.
+- **Le serveur ne fonctionne pas après une mise à jour ou un redémarrage.** L'installateur ne redémarre pas l'hôte. Choisissez *Démarrer* dans la boîte de dialogue ou exécutez `opcuamanager-cli host start` ; activez *Démarrer à l'ouverture de session* pour le lancer à chaque ouverture de session.
+- **Les autres PC ne peuvent pas se connecter.** Le pare-feu Windows bloque les connexions entrantes pour `OpcUaServerRuntime.exe`. Créez la règle avec la commande de la boîte de dialogue.
+- **Détails.** Ouvrez le dossier des journaux depuis la boîte de dialogue et lisez `host.log` et `runtime.log`.
+
 ## Collecter des diagnostics
 
 Lorsque vous signalez un problème, incluez la version de l’application (voir [À propos et informations de version](fr-About-and-Version-Information)) et la section pertinente du fichier journal.

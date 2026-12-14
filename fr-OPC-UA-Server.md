@@ -24,6 +24,22 @@ Un espace d’adressage peut aussi être importé plutôt que dessiné à la mai
 
 Le projet est vérifié par un validateur avant d’être construit ou démarré (`ServerProject::Validator`).
 
+## Jumeau statique
+
+Un jumeau statique est un projet serveur qui sert un instantané enregistré au lieu de nœuds que vous concevez. Il permet de développer et de tester un logiciel client face à la structure d’un véritable automate, sans la machine, puis de le connecter simplement au vrai serveur. Le jumeau est une copie autonome ; il n’a aucune connexion avec l’automate.
+
+1. Enregistrez un instantané du serveur avec *Inclure les valeurs* activé (voir [Client OPC UA](fr-OPC-UA-Client)).
+2. Dans Server Studio, choisissez *Nouveau jumeau…*, puis l’instantané et le fichier du projet de jumeau. En ligne de commande, `opcuamanager-cli twin` fait de même.
+3. Démarrez le serveur comme pour tout autre projet.
+
+Le projet fait référence au fichier d’instantané ; laissez donc ce fichier à sa place. L’espace d’adressage ne se modifie pas dans le concepteur ; le port, la sécurité et les utilisateurs s’appliquent comme pour tout projet.
+
+Le jumeau sert :
+
+- les nœuds avec leurs NodeIds, noms, types de données, droits d’accès et valeurs capturées d’origine. Les clients peuvent écrire les variables accessibles en écriture sur la source ; un redémarrage rétablit les valeurs capturées.
+- les structures entières, en lecture et en écriture, même si elles contiennent des tableaux à deux dimensions. Une structure dont la disposition ne peut pas être déterminée de façon fiable à partir de l’instantané n’est disponible que membre par membre ; Studio indique combien de types de structure sont servis entiers.
+- les dictionnaires de types de la source, inchangés, de sorte qu’un client qui y lit la disposition des structures fonctionne comme avec l’automate. Les instantanés enregistrés avant la version 1.7.0 ne contiennent pas de dictionnaires de types ; enregistrez-en un nouveau pour les obtenir.
+
 ## Point de terminaison et sécurité
 
 La configuration du point de terminaison définit le port et le nom de l’application. La configuration de sécurité sélectionne la politique de sécurité et les identités acceptées :
@@ -37,6 +53,8 @@ Ces réglages vous permettent d’exercer un client face à une sécurité réal
 ## Exécuter le serveur
 
 Le démarrage du serveur lance le processus runtime ; le studio attend qu’il signale son point de terminaison, puis l’affiche comme en cours d’exécution. Des diagnostics en direct — nombre de sessions, canaux sécurisés et durée de fonctionnement — sont renvoyés en continu au studio via un canal latéral local (`DiagnosticsServer`). Vous pouvez arrêter, redémarrer ou forcer l’arrêt du runtime ; le contrôleur signale les plantages et permet de se reconnecter.
+
+Le serveur ne fonctionne que tant que Studio est ouvert. Pour garder un projet actif en arrière-plan ou le démarrer à l’ouverture de session, utilisez *Serveur à démarrage automatique…* (voir [Utiliser un serveur](fr-Working-with-a-Server)).
 
 ## Simuler des valeurs
 

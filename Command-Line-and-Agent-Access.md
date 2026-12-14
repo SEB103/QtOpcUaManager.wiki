@@ -29,14 +29,16 @@ Every command prints one JSON object on standard output and writes its log lines
 | --- | --- |
 | `endpoints` | List the endpoints of a server. |
 | `snapshot` | Write an address-space snapshot (`*.uasnapshot.json`) of a server. |
-| `diff` | Compare two snapshot files by namespace URI and identifier. |
-| `twin` | Write a static twin project (`*.uaserver`) that serves a snapshot. |
+| `diff` | Compare two snapshot files by namespace URI and identifier, including their type dictionaries when both files hold them. |
+| `twin` | Write a static twin project (`*.uaserver`) that serves a snapshot (see [OPC UA Server](OPC-UA-Server)). |
+| `discover` | Find OPC UA servers in the local network or a given range. |
 | `find` | Find nodes by name or path pattern (`*` and `?`). |
 | `describe` | Describe one node: attributes, members and properties. |
-| `describe-type` | Describe a DataType: fields, layout and instances. |
+| `describe-type` | Describe a DataType: fields with their array dimensions, layout and instances. |
 | `read` | Read current values; structures are decoded. |
 | `export` | Write a snapshot of a subtree of a live server. |
 | `mcp` | Run the read-only MCP server over standard input and output. |
+| `host` | Control the autostart server host: status, deploy, start, stop, restart, clear-warning and autostart. |
 
 `find`, `describe`, `describe-type`, `read` and `export` take the server in one of three ways: `--endpoint <url>`, `--server <name>` (a profile from `servers.json`, see below), or `--snapshot <file>` (an offline answer from a snapshot file). Nodes are given as a NodeId (`ns=4;s=...`), in the namespace-URI form (`nsu=<uri>;s=...`), or as a `/path` below the profile's root.
 
@@ -60,16 +62,58 @@ $cli = "C:\Program Files\OPC UA Manager\opcuamanager-cli.exe"
 | 2 | The operation failed or the arguments were invalid. The reason is in the JSON result and on standard error. |
 | 3 | Cancelled with Ctrl+C; nothing was written. |
 
+## Autostart server host
+
+`host` controls the autostart server host of the current Windows user (see [Working with a Server](Working-with-a-Server)). Unlike the other commands, it does not query an OPC UA server, and it works in installed and portable mode alike. Each command prints one JSON object.
+
+| Command | Purpose |
+| --- | --- |
+| `host status` | The state of the host. With no host running, it reports `"hostState": "notRunning"` plus the project in the slot, the stored warning and the autostart registration, read from disk and the registry. |
+| `host deploy <file.uaserver> [--start] [--timeout <s>]` | Validate a project and deploy it. A running host switches to it and the command waits until the project is ready, has failed or has fallen back; `--timeout` limits the wait in seconds. With no host running, the project is committed to the slot of this copy and starts with the next host start; `--start` starts the host as well. |
+| `host start` | Start the host detached and wait up to 5 seconds until it answers. If it already runs, nothing happens and the command succeeds. |
+| `host stop` | Stop the runtime and the host, and wait up to 8 seconds. A host that is not running counts as stopped. The stop is not stored: an enabled autostart starts the host again at the next logon. |
+| `host restart` | Restart the runtime of the deployed project. It fails when no host runs. |
+| `host clear-warning` | Remove the stored deploy warning. It also works without a running host. |
+| `host autostart on\|off` | Register or remove the logon autostart for the `OpcUaServerHost.exe` next to this program. It does not start or stop the host. |
+
+```
+$cli = "C:\Program Files\OPC UA Manager\opcuamanager-cli.exe"
+& $cli host deploy D:\Projects\Line3_Twin.uaserver --start
+& $cli host status
+& $cli host autostart on
+```
+
+If a host of another copy (for example the installed one, while you run the portable one) is already running, `deploy` stages the project into that host's slot and adds a `note` that names the host executable.
+
+### Host results and exit codes
+
+Every result carries `apiVersion`, `command` (`host`), `outcome` (`Ok` or `Error`). A successful result also carries `action`; a failed result carries `error` instead. A deploy that fell back carries `action`, `status`, `fellBack` and `error`. The host status is in the member `status`. A deploy with no running host adds `"deployed": "slot"` and `slotDir`.
+
+The exit code is 0 on success and 2 when the command fails or its arguments are invalid. A deploy that fell back to the previous project also exits with 2: its result has `"fellBack": true`, the `error` and the status of the project that is running. A running host of another program version is refused with an error that asks you to stop it.
+
+| Member of `status` | Meaning |
+| --- | --- |
+| `hostState` | `NoProject`, `Starting`, `Running`, `Backoff`, `Failed`, `Stopping`, `Stopped`, or `notRunning` when no host answers. |
+| `hostPid`, `hostExe`, `hostVersion`, `startedBy` | Process id, executable and version of the host, and how it was started (`autostart` or `manual`). |
+| `project` | `name`, `sourcePath`, `deployedAt`, `port` and `isTwin` of the deployed project, or `null`. |
+| `endpoints` | The local URL of the runtime and the URL with the computer name for remote clients, while `Running`. |
+| `sessions`, `channels`, `uptimeMs` | Live figures of the server; `uptimeMs` is in milliseconds. |
+| `restartCount`, `nextRestartAt`, `lastError` | Restart counter, time of the next attempt in state `Backoff`, and the last error text. |
+| `warning` | `failedProject`, `sourcePath`, `error` and `at` of a deploy that fell back, or `null`. |
+| `slotDir`, `logDir` | The slot folder of the host and its log folder. |
+| `autostart` | `enabled`, `path` and `matches`; `matches` is false when the registration points to a missing file or to another copy. |
+
 ## MCP server for AI assistants
 
 `opcuamanager-cli mcp` runs an MCP server that an AI assistant starts as a local process and talks to over standard input and output (the MCP *stdio* transport). Standard output carries only protocol messages; the log goes to a file (`--log <file>`, by default `mcp-<date>.log` in the log folder). `--config <file>` selects another profiles file.
 
-The assistant reaches only the servers listed in the profiles file, and only for reading. It has these tools:
+The assistant reaches the servers listed in the profiles file and the servers it found on your request, and only for reading. It has these tools:
 
 | Tool | Purpose |
 | --- | --- |
 | `servers` | The configured servers and the open sources. |
-| `connect`, `disconnect` | Open or close a session to a configured server. |
+| `discover` | Find OPC UA servers in the network. |
+| `connect`, `disconnect` | Open or close a session to a configured or found server. |
 | `snapshot_open` | Open a snapshot file as an offline source. |
 | `server_info` | Namespaces, build info, operation limits and capabilities. |
 | `browse` | Children of a node, in browse order. |
@@ -80,9 +124,33 @@ The assistant reaches only the servers listed in the profiles file, and only for
 
 Answers of `find` and `index` carry a `coverage` object. When it says `"complete": false`, the search stopped at a node limit, and its `hint` tells the assistant which `index` call completes it. A large PLC address space takes minutes to traverse, so give the assistant a generous tool timeout (see the examples below). Opening a large snapshot needs memory of about three and a half times the file size while it loads.
 
+### Finding servers
+
+A server does not have to be in a file before you can use it. Ask the assistant, for example:
+
+1. **“Find the OPC UA servers.”** The assistant calls `discover`, which searches the networks of this PC on port 4840, and shows a numbered list. For other addresses, name them: “search 192.168.1.0/24” (at most 1024 addresses, 16 ports and 4096 combinations of both at a time).
+2. **“Connect to number 2.”** The server is allowed for this session only: after the assistant is restarted, it has to be found again.
+3. **“Connect to number 2 and remember it as line-3.”** Once the connection succeeds, the server is also added to `servers.json`. From then on “connect to line-3” is enough.
+
+`discover` only looks for servers; it opens no session. Search only networks you are allowed to search: a monitored plant network may report the search as a port scan.
+
+A server without anonymous login needs a user name and a password. Put the password into an environment variable whose name starts with `OPCUA_` and start the assistant from the same console:
+
+```
+$env:OPCUA_LINE3_PASSWORD = Read-Host "Password"
+```
+
+Then ask: “connect to number 2 as user operator, the password is in OPCUA_LINE3_PASSWORD, and remember it as line-3.” Never tell the assistant the password itself.
+
+The same search on the command line:
+
+```
+& "C:\Program Files\OPC UA Manager\opcuamanager-cli.exe" discover --range 192.168.1.0/24
+```
+
 ### Server profiles
 
-`servers.json` lists the servers the assistant may use. A missing file means no servers; snapshot files can still be opened.
+`servers.json` lists the servers the assistant may always use. A missing file means that no server is configured: servers can still be found, and snapshot files opened.
 
 ```
 {
@@ -175,7 +243,9 @@ OpenCode passes its environment to the server.
 ### Security
 
 - The server never writes values and never calls methods, whatever the assistant asks.
-- Only servers from the profiles file are reachable; the assistant cannot add endpoints.
+- Only servers from the profiles file and servers found by `discover` in the same session are reachable; any other address is refused.
+- The assistant is told to search, connect and remember only when you ask. If you want to confirm each step, keep the client's approval prompt for `discover` and `connect`.
+- Remembering only adds entries to `servers.json`; existing ones are never changed.
 - Passwords come only from environment variables; they never appear in tool results, on standard output or in the log.
 - `export` writes only into the exports folder or a `writeDirs` folder.
 - What the assistant reads (names, values, structure) is sent to the AI model it uses. Connect only servers whose data you may share with that service.

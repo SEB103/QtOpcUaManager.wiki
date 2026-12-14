@@ -42,3 +42,67 @@ Utilisez l’import/export NodeSet2 pour déplacer un espace d’adressage entre
 ## Émuler les échanges requête/réponse d’un automate
 
 Ajoutez des règles de comportement à un serveur conçu afin qu’une écriture du client déclenche une réponse côté serveur — par exemple `PageRequest` → `PageResponse` (voir [Serveur OPC UA](fr-OPC-UA-Server)). Cela émule les échanges qu’une IHM attend d’un automate, ce qui vous permet d’exercer une IHM ou un client face à un comportement requête/réponse réaliste qu’un espace d’adressage statique ne peut pas fournir.
+
+## Serveur à démarrage automatique
+
+Le serveur de Server Studio ne fonctionne que tant que Studio est ouvert. Le *serveur à démarrage automatique* maintient à la place un projet de serveur déployé en arrière-plan : un processus hôte sans fenêtre, `OpcUaServerHost.exe`, lance le même `OpcUaServerRuntime.exe` que Studio et le relance en cas de défaillance. Il convient à un serveur qui doit être présent sans fenêtre : un remplaçant d'automate sur un PC de test, ou un jumeau statique auquel d'autres outils se connectent.
+
+L'hôte n'est pas un service Windows. Il y a un hôte par utilisateur Windows, et il ne fonctionne que tant que cet utilisateur est connecté ; Windows l'arrête à la fermeture de session ou à l'arrêt. Les valeurs des variables ne sont pas conservées : le serveur démarre donc chaque fois avec les valeurs initiales du projet.
+
+### Déployer un projet
+
+1. Ouvrez le projet dans Server Studio et choisissez *Serveur à démarrage automatique…*.
+2. Choisissez *Déployer le projet actuel*. Le projet ouvert dans Studio est déployé, y compris les modifications non enregistrées. Si l'hôte ne fonctionne pas, il est démarré.
+3. Surveillez *État*, *Projet*, *Point de terminaison*, *Redémarrages* et *Dernière erreur* dans la boîte de dialogue. *Ouvrir dans le client* connecte le client intégré au point de terminaison.
+
+Le projet est d'abord préparé et validé dans un dossier intermédiaire. Un projet qui échoue à la validation est refusé et le projet en cours n'est pas modifié. Un jumeau reçoit en outre une copie de son fichier d'instantané, de sorte que le jumeau déployé ne dépend plus du fichier d'origine. Le projet précédent est conservé comme source de repli. La même opération est possible depuis un script avec `opcuamanager-cli host deploy` (voir [Ligne de commande et accès des agents](fr-Command-Line-and-Agent-Access)).
+
+La boîte de dialogue affiche l'état de l'hôte : *Arrêté*, *Démarrage…*, *En cours d'exécution*, *En attente de redémarrage*, *Échec*, *Arrêt…* ou *Aucun projet déployé*. *Démarrer*, *Arrêter* et *Redémarrer* pilotent l'hôte. *Arrêter* n'est pas mémorisé : lorsque *Démarrer à l'ouverture de session* est activé, l'hôte et son projet redémarrent à la prochaine ouverture de session. Pour garder le serveur éteint, désactivez *Démarrer à l'ouverture de session*.
+
+Un certificat client que vous approuvez dans Studio s'applique au serveur à démarrage automatique après un redémarrage.
+
+### Si un déploiement échoue
+
+Lorsque le nouveau projet se termine avant d'indiquer qu'il est prêt, le déploiement a échoué. L'hôte restaure alors le projet précédent, le démarre et affiche un avertissement dans la boîte de dialogue : *Le déploiement de « %1 » a échoué : %2. Le projet précédent reste en cours d'exécution.* `opcuamanager-cli host deploy` se termine alors avec le code 2. S'il n'y a pas de projet précédent, l'état est *Échec*.
+
+L'avertissement est enregistré sur disque ; il survit donc à un redémarrage de l'hôte et du PC. Il disparaît avec *Ignorer*, avec `opcuamanager-cli host clear-warning` ou lors du prochain déploiement réussi.
+
+### Comportement de redémarrage
+
+Une fois qu'un projet a été prêt une fois, l'hôte relance le runtime lorsqu'il plante ou se termine avec les codes 2 à 5 (par exemple, le port est occupé). Il attend 1, 2, 5, 10, 30 puis 60 secondes, puis 60 secondes entre les tentatives suivantes ; l'état est *En attente de redémarrage*. Le délai repart de zéro après 10 minutes sans interruption. Si le port est occupé par le serveur de Studio, le serveur à démarrage automatique le reprend dès que Studio le libère. Lorsque le runtime se termine avec un code de 6 à 9 (le projet ne peut être ni chargé, ni validé, ni construit), l'état est *Échec* et l'hôte ne réessaie pas.
+
+### Server Studio et le même port
+
+Un port ne peut être utilisé que par un seul serveur. Si vous démarrez le serveur de Studio sur un port que sert le serveur à démarrage automatique, Studio affiche *Le port %1 est utilisé par le serveur à démarrage automatique (projet %2).* avec les choix *Arrêter le serveur automatique et démarrer* et *Annuler*. Un déploiement est refusé tant que le serveur de Studio utilise le même port, jusqu'à ce que vous l'arrêtiez.
+
+### Démarrer à l'ouverture de session
+
+Activez *Démarrer à l'ouverture de session* dans la boîte de dialogue, ou exécutez `opcuamanager-cli host autostart on`. Cela écrit la valeur `OpcUaManagerServerHost` sous `HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Run` ; elle contient le chemin du `OpcUaServerHost.exe` de cette copie, suivi de `--autostart`. Elle ne concerne que votre compte Windows et ne nécessite pas de droits d'administrateur. L'activer ou la désactiver ne démarre ni n'arrête l'hôte.
+
+Une copie portable enregistre son propre chemin. Si l'enregistrement pointe vers une autre copie ou vers un fichier qui n'existe plus, la boîte de dialogue le signale et propose *Enregistrer cette copie*.
+
+### Journaux
+
+Le slot de l'hôte contient ses données :
+
+|  | Installé | Portable |
+| --- | --- | --- |
+| Dossier du slot | `%LOCALAPPDATA%\OpcUaManager\OpcUaManager\server-host` | `<dossier>\data\server-host` |
+
+`current` contient le projet déployé, `previous` le précédent, et `state.json` les métadonnées et l'avertissement enregistré. Le dossier `logs` contient `host.log` (événements de l'hôte) et `runtime.log` (sortie du runtime du serveur). Chaque fichier est limité à 1 Mio et trois fichiers archivés sont conservés (`host.log.1` à `host.log.3`, de même pour `runtime.log`). *Ouvrir le dossier* dans la boîte de dialogue ouvre le dossier des journaux.
+
+### Pare-feu pour les clients distants
+
+Un client sur un autre PC ne peut se connecter que si le pare-feu Windows autorise les connexions entrantes pour `OpcUaServerRuntime.exe`. Si la boîte de dialogue ne trouve pas de règle, elle indique *Les clients distants ont besoin d'une règle de pare-feu pour OpcUaServerRuntime.exe.* *Afficher la commande* montre une commande PowerShell que vous pouvez copier et exécuter dans une console d'administrateur :
+
+```
+New-NetFirewallRule -DisplayName "OpcUaManager OPC UA Server" -Direction Inbound -Action Allow -Program "C:\Program Files\OPC UA Manager\OpcUaServerRuntime.exe" -Profile Domain,Private
+```
+
+La boîte de dialogue renseigne le chemin du runtime de votre copie. L'installateur propose l'option *Allow the OPC UA server through Windows Firewall* (désactivée par défaut) pendant l'installation ; l'ajout de la règle demande des droits d'administrateur. L'option crée la même règle, `OpcUaManager OPC UA Server`, pour les profils Domain et Private, et la supprime lors de la désinstallation.
+
+### Mise à jour et désinstallation
+
+Avant une mise à jour ou une désinstallation, l'installateur arrête l'hôte et son runtime, qui verrouilleraient sinon leurs fichiers. Après une mise à jour, l'installateur ne redémarre pas l'hôte ; il revient à la prochaine ouverture de session, ou lorsque vous choisissez *Démarrer* dans la boîte de dialogue ou exécutez `opcuamanager-cli host start`. La boîte de dialogue indique alors le démarrage automatique activé et l'hôte arrêté.
+
+Le programme de désinstallation supprime la valeur d'ouverture de session du compte qui l'exécute, et seulement si la valeur pointe vers le dossier d'installation. Il ne peut pas atteindre les autres comptes Windows. Si d'autres utilisateurs ont activé *Démarrer à l'ouverture de session*, demandez-leur d'exécuter `opcuamanager-cli host autostart off` avant la désinstallation ; sinon une entrée obsolète reste dans leur compte. Les données du slot de chaque utilisateur sont conservées, comme les autres données utilisateur.

@@ -10,7 +10,7 @@ The application version is shown in the *Info > About OpcUaManager…* dialog, t
 
 This documentation is generated together with the application from the same source tree and version, so the help you open from the program matches the program you are running. The version below is substituted at build time.
 
-- Documentation version: **1.6.0**
+- Documentation version: **1.7.0**
 
 ## Licensing
 

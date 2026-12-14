@@ -31,6 +31,16 @@ Many servers, for example PLC panels, report their own host name such as `opc.tc
 - **Settings not persisting.** Confirm whether the app is running installed or portable and that the writable data location is accessible (see [Configuration](Configuration)).
 - **Corrupt project file.** Projects are written atomically, but an externally edited `.uaproj` / `.uaserver` may fail to load; the loader reports a typed error.
 
+## The autostart server
+
+- **Port already in use.** The state is *Waiting to restart* and *Last error* names the port. Another program, or the Studio server, holds the port of the deployed project. Stop that program or deploy a project with another port; the host starts as soon as the port is free. This applies to a project that has already been ready once. If the port is busy at the first deploy of a project, the deploy fails: the previous project runs again with a warning, or the state is *Failed* when there is none (see the next entries). In Studio, the message *Port %1 is used by the autostart server* means the opposite: the autostart server holds the port (see [Working with a Server](Working-with-a-Server)).
+- **A warning says that the deploy failed.** The new project did not become ready and the previous project runs again. Read the error in the dialog, or in the member `warning` of `opcuamanager-cli host status`, and in `runtime.log`. Correct the project and deploy it again. *Dismiss* or `opcuamanager-cli host clear-warning` removes the warning.
+- **The state is Failed.** The runtime ended with a code from 6 to 9, or a new project failed and there is no previous one. Deploy a valid project.
+- **The logon autostart points to another copy.** The dialog says that the registration belongs to another copy or to a file that no longer exists, and `host status` reports `"matches": false`. Choose *Register this copy*, or run `opcuamanager-cli host autostart on` from the copy you want to use.
+- **The server is not running after an update or a reboot.** The installer does not start the host again. Choose *Start* in the dialog or run `opcuamanager-cli host start`; turn on *Start at logon* to start it at every logon.
+- **Other PCs cannot connect.** Windows Firewall blocks incoming connections for `OpcUaServerRuntime.exe`. Create the rule with the command from the dialog.
+- **Details.** Open the log folder from the dialog and read `host.log` and `runtime.log`.
+
 ## Collecting diagnostics
 
 When reporting a problem, include the application version (see [About and Version Information](About-and-Version-Information)) and the relevant section of the log file.

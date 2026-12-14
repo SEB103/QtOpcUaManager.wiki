@@ -29,14 +29,16 @@ Jeder Befehl gibt ein JSON-Objekt auf der Standardausgabe aus und schreibt seine
 | --- | --- |
 | `endpoints` | Die Endpunkte eines Servers auflisten. |
 | `snapshot` | Einen Adressraum-Snapshot (`*.uasnapshot.json`) eines Servers schreiben. |
-| `diff` | Zwei Snapshot-Dateien nach Namespace-URI und Identifier vergleichen. |
-| `twin` | Ein statisches Twin-Projekt (`*.uaserver`) schreiben, das einen Snapshot bereitstellt. |
+| `diff` | Zwei Snapshot-Dateien nach Namespace-URI und Identifier vergleichen, einschließlich ihrer Typ-Dictionaries, wenn beide Dateien sie enthalten. |
+| `twin` | Das Projekt eines statischen Zwillings (`*.uaserver`) schreiben, das einen Snapshot bereitstellt (siehe [OPC UA Server](de-OPC-UA-Server)). |
+| `discover` | OPC-UA-Server im lokalen Netz oder in einem angegebenen Bereich suchen. |
 | `find` | Knoten nach Namens- oder Pfadmuster suchen (`*` und `?`). |
 | `describe` | Einen Knoten beschreiben: Attribute, Mitglieder und Eigenschaften. |
-| `describe-type` | Einen DataType beschreiben: Felder, Layout und Instanzen. |
+| `describe-type` | Einen DataType beschreiben: Felder mit ihren Array-Dimensionen, Layout und Instanzen. |
 | `read` | Aktuelle Werte lesen; Strukturen werden dekodiert. |
 | `export` | Einen Snapshot eines Teilbaums eines laufenden Servers schreiben. |
 | `mcp` | Den schreibgeschützten MCP-Server über Standardein- und -ausgabe starten. |
+| `host` | Den Autostart-Server-Host steuern: status, deploy, start, stop, restart, clear-warning und autostart. |
 
 `find`, `describe`, `describe-type`, `read` und `export` erhalten den Server auf eine von drei Arten: `--endpoint <url>`, `--server <name>` (ein Profil aus `servers.json`, siehe unten) oder `--snapshot <file>` (eine Offline-Antwort aus einer Snapshot-Datei). Knoten werden als NodeId (`ns=4;s=...`), in der Namespace-URI-Form (`nsu=<uri>;s=...`) oder als `/path` unterhalb der Wurzel des Profils angegeben.
 
@@ -60,16 +62,58 @@ $cli = "C:\Program Files\OPC UA Manager\opcuamanager-cli.exe"
 | 2 | Die Operation ist fehlgeschlagen oder die Argumente waren ungültig. Der Grund steht im JSON-Ergebnis und auf der Standardfehlerausgabe. |
 | 3 | Mit Strg+C abgebrochen; nichts wurde geschrieben. |
 
+## Autostart-Server-Host
+
+`host` steuert den Autostart-Server-Host des aktuellen Windows-Benutzers (siehe [Arbeiten mit einem Server](de-Working-with-a-Server)). Anders als die übrigen Befehle fragt er keinen OPC-UA-Server ab und funktioniert im installierten und im portablen Modus gleich. Jeder Befehl gibt ein JSON-Objekt aus.
+
+| Befehl | Zweck |
+| --- | --- |
+| `host status` | Der Zustand des Hosts. Läuft kein Host, meldet er `"hostState": "notRunning"` sowie das Projekt im Slot, die gespeicherte Warnung und die Autostart-Registrierung, gelesen von Datenträger und Registrierung. |
+| `host deploy <Datei.uaserver> [--start] [--timeout <s>]` | Ein Projekt prüfen und bereitstellen. Ein laufender Host wechselt auf das Projekt, und der Befehl wartet, bis das Projekt bereit ist, fehlgeschlagen ist oder auf das vorherige zurückgefallen ist; `--timeout` begrenzt das Warten in Sekunden. Läuft kein Host, wird das Projekt in den Slot dieser Kopie übernommen und beim nächsten Start des Hosts gestartet; `--start` startet den Host zusätzlich. |
+| `host start` | Den Host abgekoppelt starten und bis zu 5 Sekunden warten, bis er antwortet. Läuft er bereits, geschieht nichts, und der Befehl ist erfolgreich. |
+| `host stop` | Runtime und Host stoppen und bis zu 8 Sekunden warten. Ein nicht laufender Host gilt als gestoppt. Das Stoppen wird nicht gespeichert: Ein eingeschalteter Autostart startet den Host bei der nächsten Anmeldung erneut. |
+| `host restart` | Die Runtime des bereitgestellten Projekts neu starten. Schlägt fehl, wenn kein Host läuft. |
+| `host clear-warning` | Die gespeicherte Bereitstellungswarnung entfernen. Funktioniert auch ohne laufenden Host. |
+| `host autostart on\|off` | Den Autostart bei Anmeldung für die `OpcUaServerHost.exe` neben diesem Programm registrieren oder entfernen. Der Host wird dabei nicht gestartet oder gestoppt. |
+
+```
+$cli = "C:\Program Files\OPC UA Manager\opcuamanager-cli.exe"
+& $cli host deploy D:\Projects\Line3_Twin.uaserver --start
+& $cli host status
+& $cli host autostart on
+```
+
+Läuft bereits der Host einer anderen Kopie (zum Beispiel der installierte, während Sie die portable Kopie verwenden), legt `deploy` das Projekt im Slot dieses Hosts ab und fügt eine `note` hinzu, die die ausführbare Datei des Hosts nennt.
+
+### Ergebnisse und Exit-Codes des Hosts
+
+Jedes Ergebnis enthält `apiVersion`, `command` (`host`), `outcome` (`Ok` oder `Error`). Ein erfolgreiches Ergebnis enthält zusätzlich `action`; ein fehlgeschlagenes enthält stattdessen `error`. Eine Bereitstellung, die zurückgefallen ist, enthält `action`, `status`, `fellBack` und `error`. Der Hoststatus steht im Member `status`. Eine Bereitstellung ohne laufenden Host fügt `"deployed": "slot"` und `slotDir` hinzu.
+
+Der Exit-Code ist 0 bei Erfolg und 2, wenn der Befehl fehlschlägt oder seine Argumente ungültig sind. Auch eine Bereitstellung, die auf das vorherige Projekt zurückgefallen ist, endet mit 2: Ihr Ergebnis enthält `"fellBack": true`, den `error` und den Status des laufenden Projekts. Ein laufender Host einer anderen Programmversion wird mit einer Fehlermeldung abgelehnt, die zum Beenden auffordert.
+
+| Member von `status` | Bedeutung |
+| --- | --- |
+| `hostState` | `NoProject`, `Starting`, `Running`, `Backoff`, `Failed`, `Stopping`, `Stopped` oder `notRunning`, wenn kein Host antwortet. |
+| `hostPid`, `hostExe`, `hostVersion`, `startedBy` | Prozess-ID, ausführbare Datei und Version des Hosts sowie die Art des Starts (`autostart` oder `manual`). |
+| `project` | `name`, `sourcePath`, `deployedAt`, `port` und `isTwin` des bereitgestellten Projekts oder `null`. |
+| `endpoints` | Die lokale URL der Runtime und die URL mit dem Computernamen für entfernte Clients, solange `Running` gilt. |
+| `sessions`, `channels`, `uptimeMs` | Laufende Kennzahlen des Servers; `uptimeMs` ist in Millisekunden. |
+| `restartCount`, `nextRestartAt`, `lastError` | Neustartzähler, Zeitpunkt des nächsten Versuchs im Zustand `Backoff` und der letzte Fehlertext. |
+| `warning` | `failedProject`, `sourcePath`, `error` und `at` einer zurückgefallenen Bereitstellung oder `null`. |
+| `slotDir`, `logDir` | Der Slot-Ordner des Hosts und sein Protokollordner. |
+| `autostart` | `enabled`, `path` und `matches`; `matches` ist false, wenn die Registrierung auf eine fehlende Datei oder auf eine andere Kopie zeigt. |
+
 ## MCP-Server für KI-Assistenten
 
 `opcuamanager-cli mcp` startet einen MCP-Server, den ein KI-Assistent als lokalen Prozess startet und über Standardein- und -ausgabe anspricht (der MCP-Transport *stdio*). Die Standardausgabe enthält nur Protokollnachrichten; das Protokoll geht in eine Datei (`--log <file>`, standardmäßig `mcp-<date>.log` im Protokollordner). `--config <file>` wählt eine andere Profildatei.
 
-Der Assistent erreicht nur die Server aus der Profildatei und nur lesend. Er hat diese Werkzeuge:
+Der Assistent erreicht die Server aus der Profildatei und die Server, die er auf Ihren Wunsch gefunden hat, und nur lesend. Er hat diese Werkzeuge:
 
 | Werkzeug | Zweck |
 | --- | --- |
 | `servers` | Die konfigurierten Server und die geöffneten Quellen. |
-| `connect`, `disconnect` | Eine Sitzung zu einem konfigurierten Server öffnen oder schließen. |
+| `discover` | OPC-UA-Server im Netz suchen. |
+| `connect`, `disconnect` | Eine Sitzung zu einem konfigurierten oder gefundenen Server öffnen oder schließen. |
 | `snapshot_open` | Eine Snapshot-Datei als Offline-Quelle öffnen. |
 | `server_info` | Namespaces, Build-Informationen, Betriebsgrenzen und Fähigkeiten. |
 | `browse` | Kinder eines Knotens in Browse-Reihenfolge. |
@@ -80,9 +124,33 @@ Der Assistent erreicht nur die Server aus der Profildatei und nur lesend. Er hat
 
 Antworten von `find` und `index` enthalten ein `coverage`-Objekt. Steht dort `"complete": false`, hat die Suche an einer Knotengrenze aufgehört, und sein `hint` sagt dem Assistenten, welcher `index`-Aufruf sie vervollständigt. Ein großer SPS-Adressraum braucht Minuten zum Durchlaufen; geben Sie dem Assistenten daher ein großzügiges Werkzeug-Timeout (siehe die Beispiele unten). Das Öffnen eines großen Snapshots braucht während des Ladens etwa das Dreieinhalbfache der Dateigröße an Arbeitsspeicher.
 
+### Server finden
+
+Ein Server muss nicht erst in einer Datei stehen, damit Sie ihn verwenden können. Bitten Sie den Assistenten zum Beispiel:
+
+1. **„Finde die OPC-UA-Server.“** Der Assistent ruft `discover` auf, das die Netze dieses PCs auf Port 4840 durchsucht, und zeigt eine nummerierte Liste. Andere Adressen nennen Sie ihm: „Suche in 192.168.1.0/24“ (höchstens 1024 Adressen, 16 Ports und 4096 Kombinationen aus beiden auf einmal).
+2. **„Verbinde dich mit Nummer 2.“** Der Server ist nur für diese Sitzung erlaubt: Nach einem Neustart des Assistenten muss er erneut gefunden werden.
+3. **„Verbinde dich mit Nummer 2 und merke ihn dir als line-3.“** Sobald die Verbindung steht, wird der Server auch in `servers.json` eingetragen. Danach genügt „Verbinde dich mit line-3“.
+
+`discover` sucht nur nach Servern; es öffnet keine Sitzung. Durchsuchen Sie nur Netze, in denen Sie das dürfen: Ein überwachtes Anlagennetz kann die Suche als Portscan melden.
+
+Ein Server ohne anonyme Anmeldung braucht einen Benutzernamen und ein Passwort. Legen Sie das Passwort in einer Umgebungsvariablen ab, deren Name mit `OPCUA_` beginnt, und starten Sie den Assistenten aus derselben Konsole:
+
+```
+$env:OPCUA_LINE3_PASSWORD = Read-Host "Passwort"
+```
+
+Sagen Sie dann: „Verbinde dich mit Nummer 2 als Benutzer operator, das Passwort steht in OPCUA_LINE3_PASSWORD, und merke ihn dir als line-3.“ Nennen Sie dem Assistenten nie das Passwort selbst.
+
+Dieselbe Suche auf der Befehlszeile:
+
+```
+& "C:\Program Files\OPC UA Manager\opcuamanager-cli.exe" discover --range 192.168.1.0/24
+```
+
 ### Serverprofile
 
-`servers.json` listet die Server, die der Assistent verwenden darf. Fehlt die Datei, gibt es keine Server; Snapshot-Dateien lassen sich trotzdem öffnen.
+`servers.json` listet die Server auf, die der Assistent immer verwenden darf. Fehlt die Datei, ist kein Server konfiguriert: Server lassen sich trotzdem finden und Snapshot-Dateien öffnen.
 
 ```
 {
@@ -175,7 +243,9 @@ OpenCode gibt seine Umgebung an den Server weiter.
 ### Sicherheit
 
 - Der Server schreibt nie Werte und ruft nie Methoden auf, egal, was der Assistent verlangt.
-- Nur Server aus der Profildatei sind erreichbar; der Assistent kann keine Endpunkte hinzufügen.
+- Erreichbar sind nur Server aus der Profildatei und Server, die `discover` in derselben Sitzung gefunden hat; jede andere Adresse wird abgelehnt.
+- Der Assistent ist angewiesen, nur auf Ihren Wunsch zu suchen, sich zu verbinden und Server zu merken. Wenn Sie jeden Schritt bestätigen möchten, behalten Sie die Rückfrage des Clients für `discover` und `connect` bei.
+- Das Merken fügt `servers.json` nur Einträge hinzu; vorhandene werden nie geändert.
 - Passwörter kommen nur aus Umgebungsvariablen; sie erscheinen nie in Werkzeugergebnissen, auf der Standardausgabe oder im Protokoll.
 - `export` schreibt nur in den Exportordner oder einen `writeDirs`-Ordner.
 - Was der Assistent liest (Namen, Werte, Struktur), wird an das KI-Modell gesendet, das er verwendet. Verbinden Sie nur Server, deren Daten Sie mit diesem Dienst teilen dürfen.

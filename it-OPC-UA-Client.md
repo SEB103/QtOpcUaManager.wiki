@@ -56,6 +56,8 @@ Le variabili monitorate possono essere conservate per essere ripristinate alla c
 
 Le opzioni scelgono l’ambito (la cartella Objects, il nodo selezionato nell’albero con il suo sottoalbero o l’intero server dalla cartella Root), se leggere i valori, il limite di nodi e quanti elementi per array mantenere. Lo snapshot usa la stessa esplorazione del clone, con una finestra di avanzamento che consente di annullarlo; uno snapshot annullato non scrive alcun file. Uno snapshot che ha raggiunto un limite o non ha potuto leggere ogni nodo viene comunque scritto, contrassegnato come incompleto nella sua sezione `completion` e segnalato in una finestra di dialogo. Uno snapshot può contenere dati dell’impianto; viene scritto solo nel file locale che scegli.
 
+I dizionari dei tipi OPC Binary del server, da cui i client ricavano la disposizione delle strutture, vengono sempre salvati con il loro contenuto, anche senza *Includi i valori*. Non contengono valori di processo, ma riportano i nomi dei tipi di struttura e dei campi del programma del PLC.
+
 ## Tendenze
 
 Le variabili selezionate possono essere tracciate nel tempo nel pannello delle tendenze. La tendenza mantiene una cronologia limitata di campioni e calcola la geometria del grafico (`TrendModel`); può essere sospesa e ripresa.

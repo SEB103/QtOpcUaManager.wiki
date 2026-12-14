@@ -42,3 +42,67 @@ Usa l’import/export NodeSet2 per spostare uno spazio degli indirizzi tra quest
 ## Emulare gli handshake richiesta/risposta di un PLC
 
 Aggiungi regole di comportamento a un server progettato in modo che una scrittura del client attivi una risposta lato server — per esempio `PageRequest` → `PageResponse` (vedi [Server OPC UA](it-OPC-UA-Server)). Questo emula gli handshake che un’HMI si aspetta da un PLC, permettendoti di mettere alla prova un’HMI o un client con un comportamento richiesta/risposta realistico che uno spazio degli indirizzi statico non può fornire.
+
+## Server con avvio automatico
+
+Il server di Server Studio funziona solo finché Studio è aperto. Il *server con avvio automatico* mantiene invece in esecuzione in background un progetto server distribuito: un processo host senza finestra, `OpcUaServerHost.exe`, avvia lo stesso `OpcUaServerRuntime.exe` usato da Studio e lo riavvia quando si interrompe. Si usa per un server che deve essere presente senza finestra: un sostituto di PLC su un PC di prova, oppure un gemello statico a cui si collegano altri strumenti.
+
+L'host non è un servizio di Windows. Esiste un host per utente Windows e funziona solo finché quell'utente è connesso; Windows lo termina alla disconnessione o all'arresto. I valori delle variabili non vengono salvati: il server parte quindi ogni volta con i valori iniziali del progetto.
+
+### Distribuire un progetto
+
+1. Aprite il progetto in Server Studio e scegliete *Server con avvio automatico…*.
+2. Scegliete *Distribuisci il progetto corrente*. Viene distribuito il progetto aperto in Studio, comprese le modifiche non ancora salvate. Se l'host non è in esecuzione, viene avviato.
+3. Osservate nella finestra *Stato*, *Progetto*, *Endpoint*, *Riavvii* e *Ultimo errore*. *Apri nel client* collega il client integrato all'endpoint.
+
+Il progetto viene prima preparato e convalidato in una cartella temporanea. Un progetto che non supera la convalida viene rifiutato e il progetto in esecuzione non viene toccato. Un gemello riceve inoltre una copia del proprio file di snapshot, così il gemello distribuito non dipende più dal file originale. Il progetto precedente viene conservato come origine di ripiego. La stessa operazione è possibile da uno script con `opcuamanager-cli host deploy` (vedere [Riga di comando e accesso degli agenti](it-Command-Line-and-Agent-Access)).
+
+La finestra mostra lo stato dell'host: *Non in esecuzione*, *Avvio…*, *In esecuzione*, *In attesa del riavvio*, *Non riuscito*, *Arresto…*, *Arrestato* o *Nessun progetto distribuito*. *Avvia*, *Arresta* e *Riavvia* controllano l'host. *Arresta* non viene memorizzato: se *Avvia all'accesso* è attivo, host e progetto ripartono al successivo accesso. Per tenere spento il server, disattivate *Avvia all'accesso*.
+
+Un certificato client considerato attendibile in Studio vale per il server con avvio automatico dopo un riavvio.
+
+### Se una distribuzione non riesce
+
+Se il nuovo progetto termina prima di segnalare di essere pronto, la distribuzione non è riuscita. L'host ripristina allora il progetto precedente, lo avvia e mostra un avviso nella finestra: *La distribuzione di "%1" non è riuscita: %2. Il progetto precedente resta in esecuzione.* In questo caso `opcuamanager-cli host deploy` termina con il codice 2. Se non esiste un progetto precedente, lo stato è *Non riuscito*.
+
+L'avviso viene salvato su disco e sopravvive quindi al riavvio dell'host e del PC. Scompare con *Ignora*, con `opcuamanager-cli host clear-warning` o con la successiva distribuzione riuscita.
+
+### Comportamento di riavvio
+
+Dopo che un progetto è stato pronto una volta, l'host riavvia il runtime quando va in crash o termina con i codici da 2 a 5 (ad esempio perché la porta è occupata). Attende 1, 2, 5, 10, 30 e 60 secondi, poi 60 secondi tra i tentativi successivi; lo stato è *In attesa del riavvio*. L'attesa ricomincia dopo 10 minuti senza interruzioni. Se la porta è occupata dal server di Studio, il server con avvio automatico la prende non appena Studio la libera. Quando il runtime termina con un codice da 6 a 9 (il progetto non può essere caricato, convalidato o costruito), lo stato è *Non riuscito* e l'host non riprova.
+
+### Server Studio e la stessa porta
+
+Una porta può essere usata da un solo server. Se avviate il server di Studio su una porta servita dal server con avvio automatico, Studio mostra *La porta %1 è usata dal server con avvio automatico (progetto %2).* con le scelte *Arresta il server automatico e avvia* e *Annulla*. Una distribuzione mentre il server di Studio usa la stessa porta viene rifiutata finché non lo arrestate.
+
+### Avvio all'accesso
+
+Attivate *Avvia all'accesso* nella finestra oppure eseguite `opcuamanager-cli host autostart on`. Viene scritto il valore `OpcUaManagerServerHost` sotto `HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Run`; contiene il percorso di `OpcUaServerHost.exe` di questa copia, seguito da `--autostart`. Riguarda solo il vostro account Windows e non richiede diritti di amministratore. Attivarlo o disattivarlo non avvia né arresta l'host.
+
+Una copia portabile registra il proprio percorso. Se la registrazione punta a un'altra copia o a un file che non esiste più, la finestra lo segnala e propone *Registra questa copia*.
+
+### Log
+
+Lo slot dell'host contiene i suoi dati:
+
+|  | Installata | Portabile |
+| --- | --- | --- |
+| Cartella dello slot | `%LOCALAPPDATA%\OpcUaManager\OpcUaManager\server-host` | `<cartella>\data\server-host` |
+
+`current` contiene il progetto distribuito, `previous` quello precedente e `state.json` i metadati e l'avviso salvato. La cartella `logs` contiene `host.log` (eventi dell'host) e `runtime.log` (output del runtime del server). Ogni file è limitato a 1 MiB e vengono conservati tre file ruotati (da `host.log.1` a `host.log.3`, e lo stesso per `runtime.log`). *Apri cartella* nella finestra apre la cartella dei log.
+
+### Firewall per i client remoti
+
+Un client su un altro PC può collegarsi solo se Windows Firewall consente le connessioni in ingresso per `OpcUaServerRuntime.exe`. Se la finestra non trova una regola, indica *I client remoti richiedono una regola del firewall per OpcUaServerRuntime.exe.* *Mostra comando* visualizza un comando PowerShell che potete copiare ed eseguire in una console di amministratore:
+
+```
+New-NetFirewallRule -DisplayName "OpcUaManager OPC UA Server" -Direction Inbound -Action Allow -Program "C:\Program Files\OPC UA Manager\OpcUaServerRuntime.exe" -Profile Domain,Private
+```
+
+La finestra inserisce il percorso del runtime della vostra copia. Il programma di installazione offre l'opzione *Allow the OPC UA server through Windows Firewall* (disattivata per impostazione predefinita) durante l'installazione; l'aggiunta della regola richiede i diritti di amministratore. L'opzione crea la stessa regola, `OpcUaManager OPC UA Server`, per i profili Domain e Private e la rimuove alla disinstallazione.
+
+### Aggiornamento e disinstallazione
+
+Prima di un aggiornamento o di una disinstallazione, il programma di installazione arresta l'host e il suo runtime, che altrimenti bloccherebbero i propri file. Dopo un aggiornamento l'host non viene riavviato dal programma di installazione; torna al successivo accesso, oppure quando scegliete *Avvia* nella finestra o eseguite `opcuamanager-cli host start`. La finestra mostra allora l'avvio automatico attivo e l'host non in esecuzione.
+
+Il programma di disinstallazione rimuove il valore di accesso dell'account che lo esegue, e solo se il valore punta alla cartella di installazione. Non può raggiungere gli altri account Windows. Se altri utenti hanno attivato *Avvia all'accesso*, chiedete loro di eseguire `opcuamanager-cli host autostart off` prima della disinstallazione; altrimenti nel loro account resta una voce obsoleta. I dati dello slot di ogni utente vengono conservati, come gli altri dati utente.

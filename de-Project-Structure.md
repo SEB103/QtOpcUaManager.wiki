@@ -11,6 +11,8 @@ Dieses Kapitel ist eine Karte von *"Wo ist X umgesetzt?"* zum Quellbaum. Es ist 
 | `app/` | GUI-Anwendung: Start, QML-Engine-Wrapper, Anwendungsdienste. |
 | `src/` | Wiederverwendbare C++-Bibliotheken (Client-Kern, Modelle, Persistenz, Projekte, Fassaden). |
 | `runtime/` | Eigenständige open62541-OPC-UA-Server-Anwendung. |
+| `host/` | Fensterlose Host-Anwendung des Autostart-Servers. |
+| `cli/` | Kommandozeilen-Client und MCP-Server. |
 | `qml/` | Anwendungs-QML-Modul (Bildschirme/Dialoge) und das wiederverwendbare Modul `qml/Base`. |
 | `resources/` | Mitgelieferte Bilder/SVG und QML-Stilkonfiguration. |
 | `doc/` | Diese Dokumentation (QDoc-Handbuchseiten, API-Themen, Konfiguration). |
@@ -28,6 +30,8 @@ Dieses Kapitel ist eine Karte von *"Wo ist X umgesetzt?"* zum Quellbaum. Es ist 
 | Server-Entwurf + Laufzeitsteuerung | `src/qmlapi/serverstudio.*`, `serverruntimecontroller.*` | `ServerStudio`, `ServerRuntimeController` |
 | Server-Projektmodell / -Datei / -Validierung / NodeSet2 | `src/serverproject/` | `ServerProject::*` |
 | Der eigenständige Server selbst | `runtime/` | `ProjectBuilder`, `SimulationEngine`, `SecuritySetup`, `DiagnosticsServer`, `RuleEngine` |
+| Autostart-Server (Host, Bereitstellung, Überwachung) | `host/`, `src/serverhost/`, `src/qmlapi/serverhostcontroller.*` | `ServerHost`, `ServerHostController` |
+| Kommandozeilen-Client / MCP-Server | `cli/` | `SnapshotRunner`, `McpServer`, `AgentTools` |
 | Client-Projekt (`.uaproj`) | `src/project/` | `ProjectData`, `ProjectSerializer` |
 | Persistenz überwachter Knoten | `src/persistence/nodedatabase.*` | `NodeDatabase` |
 | Installierte/portable Pfade | `src/core/apppaths.*` | `AppPaths` |
@@ -39,6 +43,7 @@ Dieses Kapitel ist eine Karte von *"Wo ist X umgesetzt?"* zum Quellbaum. Es ist 
 
 - **OpcUaCore** (`src/core`, `src/models`, `src/persistence`, `src/project`) — der Client-Stack; bindet Qt Core/Network/OpcUa/Sql ein.
 - **ServerProjectCore** (`src/serverproject`) — *nur Qt Core*, sodass er von der GUI und der eigenständigen Laufzeit gemeinsam genutzt wird.
-- **OpcUaQmlApi** (`src/qmlapi`) — die QML-Fassaden; hängt von beiden Kernen ab.
+- **ServerHostCore** (`src/serverhost`) — *nur Qt Core und Network*, sodass er vom Autostart-Host, von der GUI und vom Kommandozeilen-Client gemeinsam genutzt wird.
+- **OpcUaQmlApi** (`src/qmlapi`) — die QML-Fassaden; hängt von den drei Bibliotheken darüber ab.
 
 Zur Begründung dieser Grenzen, Threads und Prozesse siehe [Architektur](de-Architecture).
