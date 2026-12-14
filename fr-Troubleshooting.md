@@ -38,7 +38,7 @@ De nombreux serveurs, par exemple les panneaux d’automates, signalent leur pro
 - **L'état est Échec.** Le runtime s'est terminé avec un code de 6 à 9, ou un nouveau projet a échoué et il n'y a pas de projet précédent. Déployez un projet valide.
 - **Le démarrage automatique pointe vers une autre copie.** La boîte de dialogue indique que l'enregistrement appartient à une autre copie ou à un fichier qui n'existe plus, et `host status` indique `"matches": false`. Choisissez *Enregistrer cette copie*, ou exécutez `opcuamanager-cli host autostart on` depuis la copie que vous voulez utiliser.
 - **Le serveur ne fonctionne pas après une mise à jour ou un redémarrage.** L'installateur ne redémarre pas l'hôte. Choisissez *Démarrer* dans la boîte de dialogue ou exécutez `opcuamanager-cli host start` ; activez *Démarrer à l'ouverture de session* pour le lancer à chaque ouverture de session.
-- **Les autres PC ne peuvent pas se connecter.** Le pare-feu Windows bloque les connexions entrantes pour `OpcUaServerRuntime.exe`. Créez la règle avec la commande de la boîte de dialogue.
+- **Les autres PC ne peuvent pas se connecter.** Le pare-feu Windows bloque les connexions entrantes pour `OpcUaServerRuntime.exe`. Créez la règle avec la commande de la boîte de dialogue, ou ajoutez le composant *Windows Firewall rule* dans le Maintenance Tool.
 - **Détails.** Ouvrez le dossier des journaux depuis la boîte de dialogue et lisez `host.log` et `runtime.log`.
 
 ## Collecter des diagnostics

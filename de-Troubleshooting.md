@@ -38,7 +38,7 @@ Viele Server, zum Beispiel SPS-Panels, melden ihren eigenen Hostnamen wie `opc.t
 - **Der Zustand ist Fehlgeschlagen.** Die Runtime endete mit einem Code von 6 bis 9, oder ein neues Projekt ist fehlgeschlagen, und es gibt kein vorheriges. Stellen Sie ein gültiges Projekt bereit.
 - **Der Autostart bei Anmeldung zeigt auf eine andere Kopie.** Der Dialog meldet, dass die Registrierung zu einer anderen Kopie oder zu einer nicht mehr vorhandenen Datei gehört, und `host status` meldet `"matches": false`. Wählen Sie *Diese Kopie registrieren* oder führen Sie `opcuamanager-cli host autostart on` aus der Kopie aus, die Sie verwenden möchten.
 - **Der Server läuft nach einer Aktualisierung oder einem Neustart nicht.** Das Installationsprogramm startet den Host nicht wieder. Wählen Sie im Dialog *Start* oder führen Sie `opcuamanager-cli host start` aus; schalten Sie *Bei Anmeldung starten* ein, damit er bei jeder Anmeldung startet.
-- **Andere PCs können sich nicht verbinden.** Die Windows-Firewall blockiert eingehende Verbindungen für `OpcUaServerRuntime.exe`. Erstellen Sie die Regel mit dem Befehl aus dem Dialog.
+- **Andere PCs können sich nicht verbinden.** Die Windows-Firewall blockiert eingehende Verbindungen für `OpcUaServerRuntime.exe`. Erstellen Sie die Regel mit dem Befehl aus dem Dialog oder fügen Sie im Maintenance Tool die Komponente *Windows Firewall rule* hinzu.
 - **Details.** Öffnen Sie den Protokollordner über den Dialog und lesen Sie `host.log` und `runtime.log`.
 
 ## Diagnose sammeln

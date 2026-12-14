@@ -99,7 +99,7 @@ A client on another PC can connect only if Windows Firewall allows incoming conn
 New-NetFirewallRule -DisplayName "OpcUaManager OPC UA Server" -Direction Inbound -Action Allow -Program "C:\Program Files\OPC UA Manager\OpcUaServerRuntime.exe" -Profile Domain,Private
 ```
 
-The dialog fills in the path of the runtime of your copy. The installer offers the option *Allow the OPC UA server through Windows Firewall* (off by default) during installation; adding the rule asks for administrator rights. The option creates the same rule, `OpcUaManager OPC UA Server`, for the profiles Domain and Private, and removes it when you uninstall.
+The dialog fills in the path of the runtime of your copy. The installer can create the same rule, `OpcUaManager OPC UA Server`, for the profiles Domain and Private: select the optional component *Windows Firewall rule* (off by default) when you install, or later in the Maintenance Tool under *Add or remove components*. Adding or removing the rule asks for administrator rights. The rule is removed when you deselect the component or uninstall. A rule chosen with the installer of version 1.7.0 is kept on updates.
 
 ### Updating and uninstalling
 

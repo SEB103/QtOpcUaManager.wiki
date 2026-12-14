@@ -38,7 +38,7 @@ Molti server, ad esempio i pannelli PLC, riportano un proprio nome host come `op
 - **Lo stato è Non riuscito.** Il runtime è terminato con un codice da 6 a 9, oppure un nuovo progetto non è riuscito e non esiste un progetto precedente. Distribuite un progetto valido.
 - **L'avvio automatico all'accesso punta a un'altra copia.** La finestra indica che la registrazione appartiene a un'altra copia o a un file che non esiste più, e `host status` riporta `"matches": false`. Scegliete *Registra questa copia* oppure eseguite `opcuamanager-cli host autostart on` dalla copia che volete usare.
 - **Il server non è in esecuzione dopo un aggiornamento o un riavvio.** Il programma di installazione non riavvia l'host. Scegliete *Avvia* nella finestra o eseguite `opcuamanager-cli host start`; attivate *Avvia all'accesso* per avviarlo a ogni accesso.
-- **Gli altri PC non riescono a collegarsi.** Windows Firewall blocca le connessioni in ingresso per `OpcUaServerRuntime.exe`. Create la regola con il comando mostrato nella finestra.
+- **Gli altri PC non riescono a collegarsi.** Windows Firewall blocca le connessioni in ingresso per `OpcUaServerRuntime.exe`. Create la regola con il comando mostrato nella finestra, oppure aggiungete il componente *Windows Firewall rule* nel Maintenance Tool.
 - **Dettagli.** Aprite la cartella dei log dalla finestra e leggete `host.log` e `runtime.log`.
 
 ## Raccogliere diagnostiche

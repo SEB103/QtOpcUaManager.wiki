@@ -38,7 +38,7 @@ Many servers, for example PLC panels, report their own host name such as `opc.tc
 - **The state is Failed.** The runtime ended with a code from 6 to 9, or a new project failed and there is no previous one. Deploy a valid project.
 - **The logon autostart points to another copy.** The dialog says that the registration belongs to another copy or to a file that no longer exists, and `host status` reports `"matches": false`. Choose *Register this copy*, or run `opcuamanager-cli host autostart on` from the copy you want to use.
 - **The server is not running after an update or a reboot.** The installer does not start the host again. Choose *Start* in the dialog or run `opcuamanager-cli host start`; turn on *Start at logon* to start it at every logon.
-- **Other PCs cannot connect.** Windows Firewall blocks incoming connections for `OpcUaServerRuntime.exe`. Create the rule with the command from the dialog.
+- **Other PCs cannot connect.** Windows Firewall blocks incoming connections for `OpcUaServerRuntime.exe`. Create the rule with the command from the dialog, or add the component *Windows Firewall rule* in the Maintenance Tool.
 - **Details.** Open the log folder from the dialog and read `host.log` and `runtime.log`.
 
 ## Collecting diagnostics

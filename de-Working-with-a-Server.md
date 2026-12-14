@@ -99,7 +99,7 @@ Ein Client auf einem anderen PC kann sich nur verbinden, wenn die Windows-Firewa
 New-NetFirewallRule -DisplayName "OpcUaManager OPC UA Server" -Direction Inbound -Action Allow -Program "C:\Program Files\OPC UA Manager\OpcUaServerRuntime.exe" -Profile Domain,Private
 ```
 
-Der Dialog trägt den Pfad der Runtime Ihrer Kopie ein. Das Installationsprogramm bietet während der Installation die Option *Allow the OPC UA server through Windows Firewall* (standardmäßig aus) an; das Hinzufügen der Regel fragt nach Administratorrechten. Die Option erstellt dieselbe Regel, `OpcUaManager OPC UA Server`, für die Profile Domain und Private und entfernt sie bei der Deinstallation wieder.
+Der Dialog trägt den Pfad der Runtime Ihrer Kopie ein. Das Installationsprogramm kann dieselbe Regel, `OpcUaManager OPC UA Server`, für die Profile Domain und Private anlegen: Wählen Sie bei der Installation die optionale Komponente *Windows Firewall rule* (standardmäßig aus) oder später im Maintenance Tool unter *Komponenten hinzufügen oder entfernen*. Das Hinzufügen und Entfernen der Regel fragt nach Administratorrechten. Die Regel wird entfernt, wenn Sie die Komponente abwählen oder das Programm deinstallieren. Eine mit dem Installationsprogramm der Version 1.7.0 gewählte Regel bleibt bei Updates erhalten.
 
 ### Aktualisieren und Deinstallieren
 

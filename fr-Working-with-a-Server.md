@@ -99,7 +99,7 @@ Un client sur un autre PC ne peut se connecter que si le pare-feu Windows autori
 New-NetFirewallRule -DisplayName "OpcUaManager OPC UA Server" -Direction Inbound -Action Allow -Program "C:\Program Files\OPC UA Manager\OpcUaServerRuntime.exe" -Profile Domain,Private
 ```
 
-La boîte de dialogue renseigne le chemin du runtime de votre copie. L'installateur propose l'option *Allow the OPC UA server through Windows Firewall* (désactivée par défaut) pendant l'installation ; l'ajout de la règle demande des droits d'administrateur. L'option crée la même règle, `OpcUaManager OPC UA Server`, pour les profils Domain et Private, et la supprime lors de la désinstallation.
+La boîte de dialogue renseigne le chemin du runtime de votre copie. L'installateur peut créer la même règle, `OpcUaManager OPC UA Server`, pour les profils Domain et Private : sélectionnez le composant facultatif *Windows Firewall rule* (désactivé par défaut) lors de l'installation, ou plus tard dans le Maintenance Tool, en ajoutant ou supprimant des composants. L'ajout et la suppression de la règle demandent des droits d'administrateur. La règle est supprimée lorsque vous désélectionnez le composant ou désinstallez le programme. Une règle choisie avec l'installateur de la version 1.7.0 est conservée lors des mises à jour.
 
 ### Mise à jour et désinstallation
 
