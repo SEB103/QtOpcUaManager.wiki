@@ -103,6 +103,8 @@ La finestra inserisce il percorso del runtime della vostra copia. Il programma d
 
 ### Aggiornamento e disinstallazione
 
+Per disinstallare, scegliere nel Maintenance Tool la rimozione di tutti i componenti, oppure deselezionare *OPC UA Manager* aggiungendo o rimuovendo componenti. Dopo una conferma lo strumento rimuove completamente il programma, con i suoi componenti e lo stesso Maintenance Tool.
+
 Prima di un aggiornamento o di una disinstallazione, il programma di installazione arresta l'host e il suo runtime, che altrimenti bloccherebbero i propri file. Dopo un aggiornamento l'host non viene riavviato dal programma di installazione; torna al successivo accesso, oppure quando scegliete *Avvia* nella finestra o eseguite `opcuamanager-cli host start`. La finestra mostra allora l'avvio automatico attivo e l'host non in esecuzione.
 
 Il programma di disinstallazione rimuove il valore di accesso dell'account che lo esegue, e solo se il valore punta alla cartella di installazione. Non può raggiungere gli altri account Windows. Se altri utenti hanno attivato *Avvia all'accesso*, chiedete loro di eseguire `opcuamanager-cli host autostart off` prima della disinstallazione; altrimenti nel loro account resta una voce obsoleta. I dati dello slot di ogni utente vengono conservati, come gli altri dati utente.

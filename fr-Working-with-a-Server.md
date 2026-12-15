@@ -103,6 +103,8 @@ La boîte de dialogue renseigne le chemin du runtime de votre copie. L'installat
 
 ### Mise à jour et désinstallation
 
+Pour désinstaller, choisissez dans le Maintenance Tool la suppression de tous les composants, ou décochez *OPC UA Manager* en ajoutant ou supprimant des composants. Après confirmation, l'outil supprime entièrement le programme, avec ses composants et le Maintenance Tool lui-même.
+
 Avant une mise à jour ou une désinstallation, l'installateur arrête l'hôte et son runtime, qui verrouilleraient sinon leurs fichiers. Après une mise à jour, l'installateur ne redémarre pas l'hôte ; il revient à la prochaine ouverture de session, ou lorsque vous choisissez *Démarrer* dans la boîte de dialogue ou exécutez `opcuamanager-cli host start`. La boîte de dialogue indique alors le démarrage automatique activé et l'hôte arrêté.
 
 Le programme de désinstallation supprime la valeur d'ouverture de session du compte qui l'exécute, et seulement si la valeur pointe vers le dossier d'installation. Il ne peut pas atteindre les autres comptes Windows. Si d'autres utilisateurs ont activé *Démarrer à l'ouverture de session*, demandez-leur d'exécuter `opcuamanager-cli host autostart off` avant la désinstallation ; sinon une entrée obsolète reste dans leur compte. Les données du slot de chaque utilisateur sont conservées, comme les autres données utilisateur.

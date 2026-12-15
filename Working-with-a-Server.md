@@ -103,6 +103,8 @@ The dialog fills in the path of the runtime of your copy. The installer can crea
 
 ### Updating and uninstalling
 
+To uninstall, choose *Remove all components* in the Maintenance Tool, or clear *OPC UA Manager* under *Add or remove components*. After a confirmation the tool removes the program completely, together with its components and the Maintenance Tool itself.
+
 Before an update or an uninstall, the installer stops the host and its runtime, which would otherwise lock their files. After an update the host is not started again by the installer; it returns at the next logon, or when you choose *Start* in the dialog or run `opcuamanager-cli host start`. The dialog then shows autostart on and the host not running.
 
 The uninstaller removes the logon value of the account that runs it, and only when the value points into the install folder. It cannot reach other Windows accounts. If other users turned on *Start at logon*, ask them to run `opcuamanager-cli host autostart off` before you uninstall; otherwise a stale entry stays in their account. The slot data of each user stays, like the other user data.

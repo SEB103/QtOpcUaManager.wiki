@@ -103,6 +103,8 @@ Der Dialog trägt den Pfad der Runtime Ihrer Kopie ein. Das Installationsprogram
 
 ### Aktualisieren und Deinstallieren
 
+Zum Deinstallieren wählen Sie im Maintenance Tool *Alle Komponenten entfernen* oder wählen unter *Komponenten hinzufügen oder entfernen* *OPC UA Manager* ab. Nach einer Rückfrage entfernt das Tool das Programm vollständig, mit seinen Komponenten und dem Maintenance Tool selbst.
+
 Vor einer Aktualisierung oder Deinstallation beendet das Installationsprogramm den Host und seine Runtime, die sonst ihre Dateien sperren würden. Nach einer Aktualisierung startet das Installationsprogramm den Host nicht wieder; er kehrt bei der nächsten Anmeldung zurück oder wenn Sie im Dialog *Start* wählen oder `opcuamanager-cli host start` ausführen. Der Dialog zeigt dann Autostart ein und den Host nicht gestartet.
 
 Das Deinstallationsprogramm entfernt den Anmeldewert des Kontos, unter dem es läuft, und nur dann, wenn der Wert in den Installationsordner zeigt. Andere Windows-Konten erreicht es nicht. Haben andere Benutzer *Bei Anmeldung starten* eingeschaltet, bitten Sie sie, vor der Deinstallation `opcuamanager-cli host autostart off` auszuführen; sonst bleibt ein veralteter Eintrag in ihrem Konto. Die Slot-Daten jedes Benutzers bleiben wie die übrigen Benutzerdaten erhalten.
