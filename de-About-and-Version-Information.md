@@ -10,7 +10,7 @@ Die Anwendungsversion wird im Dialog *Info > Über OpcUaManager…* angezeigt, z
 
 Diese Dokumentation wird zusammen mit der Anwendung aus demselben Quellbaum und derselben Version generiert, sodass die aus dem Programm geöffnete Hilfe zum ausgeführten Programm passt. Die Version unten wird zur Build-Zeit eingesetzt.
 
-- Dokumentationsversion: **1.7.2**
+- Dokumentationsversion: **1.7.3**
 
 ## Lizenzierung
 
